@@ -115,7 +115,33 @@ isOwner_().then(own => {
     .then(D => { if (D.error) return fail(D.error === 'forbidden' ? 'Доступ заборонено.' : 'Не вдалося зібрати звіт: ' + D.error); start(D); })
     .catch(() => fail('Не вдалося завантажити дані. Спробуйте оновити сторінку.'));
 });
+// З 22.11.2026: один товар (код) в одному магазині — один рядок.
+// Магазини з кількома мовними версіями (elvis.com.ua: /product, /en/product, /ru/product) давали 2–3 однакові рядки.
+// Залишаємо: спершу знайдене за кодом (не «за назвою»), потім українську сторінку (без /ru/, /en/), потім найнижчу ціну.
+function dedupe_(D) {
+  const lang = u => /\/(ru|en)(\/|$)|-(ru|en)\.html/i.test(u || '') ? 1 : 0;
+  const better = (a, b) => (a.nm ? 1 : 0) - (b.nm ? 1 : 0) || lang(a.u) - lang(b.u) || a.p - b.p;
+  const cut = {};
+  let removed = 0;
+  D.shops.forEach(s => {
+    const best = {}, order = [];
+    s.items.forEach(i => {
+      if (!best[i.v]) { best[i.v] = i; order.push(i.v); }
+      else if (better(i, best[i.v]) < 0) best[i.v] = i;
+    });
+    const n = s.items.length - order.length;
+    if (n) { removed += n; cut[s.dom || s.d] = (cut[s.dom || s.d] || 0) + n; s.items = order.map(v => best[v]); s.n = s.items.length; }
+  });
+  if (!removed) return;
+  const all = []; D.shops.forEach(s => s.items.forEach(i => all.push(i)));
+  D.kpi.items = all.length;
+  if (all.length) D.kpi.avg = Math.round(all.reduce((a, i) => a + i.diff, 0) / all.length * 10) / 10;
+  (D.complaints || []).forEach(c => {
+    (c.stores || []).forEach(st => { if (cut[st.d]) { const k = Math.min(cut[st.d], st.now); st.now -= k; c.now -= k; } });
+  });
+}
 function start(D) {
+dedupe_(D);
 const $ = id => document.getElementById(id);
 // З 18.11.2026: плашка з таймером до кінця безкоштовного доступу
 (function promo() {
