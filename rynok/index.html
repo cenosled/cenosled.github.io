@@ -137,6 +137,9 @@ function load(pickCode) {
     $('addBtn').style.display = '';
     $('list').textContent = ''; $('tabs').textContent = '';
     if (!D.products.length) $('list').appendChild(el('div', 'empty', 'Товарів для відстеження ще немає. Натисніть «+ Додати товар».'));
+    // «Уточнюйте у продавця» на Hotline — окремий статус, не «є» (з 23.11.2026; старі рядки теж)
+    const unsure = s => { if (s.a === 'є' && /уточнюйте у продавця/i.test(s.note || '')) s.a = 'уточнити'; };
+    D.products.forEach(P => { P.sellers.forEach(unsure); (P.analogs || []).forEach(A => A.sellers.forEach(unsure)); });
     D.products.forEach(product);
     const want = pickCode || new URLSearchParams(location.search).get('p');
     const boxes = [...document.querySelectorAll('.prod')];
@@ -198,7 +201,7 @@ function product(P) {
   const kpi = (v, l, c) => { const d = el('div', 'kpi' + (c ? ' ' + c : '')); d.appendChild(el('b', '', v)); d.appendChild(el('span', '', l)); k.appendChild(d); };
   const nYes = market.filter(s => s.a === 'є').length, nNo = market.length - inStock.length, nUnk = market.length - nYes - nNo;
   const nUnv = P.sellers.filter(s => s.st === UNV).length;
-  kpi(String(inStock.length), 'продавців · у наявності ' + nYes + (nUnk ? ', без даних про наявність ' + nUnk : '') + (nNo ? ' (+' + nNo + ' немає в наявності)' : '') +
+  kpi(String(inStock.length), 'продавців · у наявності ' + nYes + (nUnk ? ', уточнити або не вказано ' + nUnk : '') + (nNo ? ' (+' + nNo + ' немає в наявності)' : '') +
       (nUnv ? ' · ще ' + nUnv + ' з неперевіреною ціною (не враховано)' : ''));
   if (prices.length) {
     const ch = inStock.filter(s => s.p === prices[0])[0];
@@ -256,7 +259,7 @@ function product(P) {
       r.appendChild(el('td', 'num', fmt(s.p) + (s.st === UNV ? ' ?' : '')));
       r.appendChild(el('td', s.diff == null || s.st === UNV ? 'num' : s.diff <= -1 ? 'neg' : s.diff >= 1 ? 'pos' : 'num', s.diff == null ? '' : pct(s.diff)));
       const av = s.a || (s.st === 'немає в наявності' ? 'немає' : /не читається/.test(s.note) ? 'не перевірено' : 'не вказано');
-      r.appendChild(el('td', av === 'є' ? 'yes' : (av === 'не вказано' || av === 'не перевірено') ? 'unk' : av === 'немає' ? 'no' : '', av));
+      r.appendChild(el('td', av === 'є' ? 'yes' : (av === 'не вказано' || av === 'не перевірено' || av === 'уточнити') ? 'unk' : av === 'немає' ? 'no' : '', av === 'уточнити' ? 'уточнити наявність' : av));
       r.appendChild(el('td', '', s.first));
       r.appendChild(el('td', 't', s.t + (s.note ? ' (' + s.note + ')' : '')));
       r.appendChild(rejCell(P, s));
@@ -267,7 +270,7 @@ function product(P) {
   cBelow.onchange = draw; cStock.onchange = draw; draw();
   dl.onclick = () => xls([['Магазин', 'Продавець', 'Ціна', 'РРЦ', 'Різниця %', 'Наявність', 'Знайдено', 'Посилання']]
     .concat(P.sellers.map(s => [s.d, s.s, s.p, P.rrp, s.diff == null ? '' : s.diff, s.a, s.first, s.u])), 'Ціни ринку ' + P.code);
-  box.appendChild(el('div', 'sub', 'Наявність — як її вказує сторінка магазину. «Не вказано» — магазин не показує наявність на сторінці товару. «Не перевірено» (сірий рядок, ціна зі знаком «?») — сайт магазину блокує автоматичну перевірку, ціну взято з Google Покупок, вона може бути застарілою; такі ціни не враховуються в мінімумі, медіані й порушеннях РРЦ — подивіться за посиланням.'));
+  box.appendChild(el('div', 'sub', 'Наявність — як її вказує сторінка магазину. «Не вказано» — магазин не показує наявність на сторінці товару. «Уточнити наявність» — на Hotline магазин пише «уточнюйте у продавця»; такі продавці не входять у «у наявності» й фільтр «лише з наявністю «є»». «Не перевірено» (сірий рядок, ціна зі знаком «?») — сайт магазину блокує автоматичну перевірку, ціну взято з Google Покупок, вона може бути застарілою; такі ціни не враховуються в мінімумі, медіані й порушеннях РРЦ — подивіться за посиланням.'));
   if (P.pages) box.appendChild(el('div', 'sub', 'Перевірено сторінок: ' + P.pages + ', з них відкинуто як інший товар або список товарів: ' + P.rejected + '.'));
   hiddenList(P, box);
   analogs(P, box);
@@ -336,7 +339,7 @@ function analogs(P, box) {
         const td = el('td'); const a = el('a', '', s.s || s.d); a.href = s.u; a.target = '_blank'; a.rel = 'noopener'; td.appendChild(a); if (s.s) td.appendChild(el('span', 'tag', s.d)); r.appendChild(td);
         r.appendChild(el('td', 'num', fmt(s.p) + (s.st === UNV ? ' ?' : '')));
         const av = s.a || (s.st === 'немає в наявності' ? 'немає' : /не читається/.test(s.note) ? 'не перевірено' : 'не вказано');
-        r.appendChild(el('td', av === 'є' ? 'yes' : av === 'немає' ? 'no' : 'unk', av));
+        r.appendChild(el('td', av === 'є' ? 'yes' : av === 'немає' ? 'no' : 'unk', av === 'уточнити' ? 'уточнити наявність' : av));
         r.appendChild(el('td', 't', s.t));
         r.appendChild(rejCell(A, s));
         t.appendChild(r);
