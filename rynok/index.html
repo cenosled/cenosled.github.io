@@ -255,7 +255,7 @@ function product(P) {
     tw.textContent = '';
     if (!rows.length) { tw.appendChild(el('div', 'empty', 'Немає продавців за цим фільтром.')); return; }
     const t = el('table'), h = el('tr');
-    ['#', 'Магазин', 'Ціна', 'До РРЦ', 'Наявність', 'Знайдено', 'Назва на сторінці', ''].forEach(x => h.appendChild(el('th', '', x)));
+    ['#', 'Магазин', 'Ціна', 'До РРЦ', 'Наявність', 'Вперше знайдено', 'Назва на сторінці', ''].forEach(x => h.appendChild(el('th', '', x)));
     t.appendChild(h);
     rows.forEach((s, i) => {
       const r = el('tr'); r.id = 'r' + P.code + '_' + P.sellers.indexOf(s);
