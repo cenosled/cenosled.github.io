@@ -22,7 +22,7 @@ select,input[type=search]{font:inherit;padding:8px 10px;border:1px solid var(--l
 input[type=search]{flex:1;min-width:200px}
 label.cb{font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center}
 .shop{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
-.shop>button{all:unset;cursor:pointer;display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;width:100%;padding:12px 16px;box-sizing:border-box}
+.shop>button{all:unset;cursor:pointer;display:grid;grid-template-columns:1fr auto auto auto;gap:16px;align-items:center;width:100%;padding:12px 16px;box-sizing:border-box}
 .shop>button:hover{background:#fafbfc}
 .dom{font-weight:600}.tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-left:6px;font-weight:400}
 .tag.rep{background:#d93025;border-color:#d93025;color:#fff;font-weight:600}.tag.rep2{border-color:#d93025;color:#d93025;font-weight:600}tr.rpsame td{background:#fdecea}.chip .rp{color:#d93025;font-weight:600;margin-left:4px}
@@ -46,13 +46,27 @@ a{color:var(--accent)}.empty{color:var(--mute);padding:24px;text-align:center}
 .sub.acc{margin-top:4px;font-weight:600;color:#1d2330}.bp.ghost{background:#fff;color:#1d2330}.bp:hover{opacity:.9}
 .closed{max-width:560px;margin:60px auto;text-align:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:32px 24px}
 .closed h1{margin-bottom:10px}.closed p{color:var(--mute);margin:0 0 20px}
-@media(max-width:600px){.shop>button{grid-template-columns:1fr auto}.cnt{display:none}.mgrbox{margin-left:0;width:100%}.mgrin{flex:1;width:auto}
+@media(max-width:600px){.shop>button{grid-template-columns:1fr auto !important}.cnt{display:none}.mgrbox{margin-left:0;width:100%}.mgrin{flex:1;width:auto}
   #fq{order:-1;flex:1 1 100%;min-width:0;box-sizing:border-box}.filters select{flex:1 1 40%;min-width:0}}
 .topnav{display:inline-flex;gap:4px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 0 18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .topnav a{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:9px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
 .topnav a:hover{background:var(--bg);color:var(--ink)}.topnav a.on{background:var(--ink);color:#fff}
 .topnav svg{width:16px;height:16px;flex:none}
 @media(max-width:600px){.topnav{display:flex}.topnav a{flex:1;justify-content:center;padding:8px 6px;font-size:13px}}
+.mini{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}.mini th,.mini td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mini th{cursor:pointer;user-select:none}.mini th.n{text-align:right}.mini th.on{color:var(--ink)}.mini tr.r{cursor:pointer}.mini tr.r:hover td{background:#fafbfc}
+.mb{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#e5675e;min-width:120px}.mb i{display:block;height:100%}.mb .f{background:var(--green)}.mb .g{background:#f2c94c}
+.more{margin-top:8px}
+.tag.new{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.gap{font-size:12px;color:var(--mute);text-align:right;min-width:90px}.gap b{color:var(--red);font-size:13px}
+.views{display:inline-flex;gap:4px;padding:3px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+.views button{font:inherit;font-size:14px;border:0;background:none;padding:7px 14px;border-radius:8px;cursor:pointer;color:var(--mute);font-weight:600}
+.views button.on{background:var(--ink);color:#fff}
+.brands{display:grid;gap:6px;margin-top:10px}.br{display:grid;grid-template-columns:130px 1fr 150px;gap:10px;align-items:center;font-size:13px;cursor:pointer;padding:2px 4px;border-radius:6px}
+.br:hover{background:#fafbfc}.br.on{background:#eef2fc}.br .bb{height:14px;border-radius:4px;background:#e5675e}.br .bt{color:var(--mute);text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}.br{grid-template-columns:100px 1fr 110px}}
+.prd>button{grid-template-columns:1fr auto auto auto}
+@media(max-width:600px){.gap{display:none}}
 </style></head><body><div class="wrap">
 <nav class="topnav" id="topnav"><a href="/rrc/" data-p="rrc" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5v5c0 4.7-3.8 8.3-9 9.5-5.2-1.2-9-4.8-9-9.5v-5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Порушення РРЦ</a><a href="/rynok/" data-p="rynok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Ціни ринку</a></nav>
 <script>(function(){var k=new URLSearchParams(location.search).get('k');if(!k)return;document.querySelectorAll('#topnav a').forEach(function(a){a.href=a.getAttribute('href')+'?k='+encodeURIComponent(k);});})();</script>
@@ -64,12 +78,16 @@ a{color:var(--accent)}.empty{color:var(--mute);padding:24px;text-align:center}
 <div class="kpis" id="kpis"></div>
 <div id="dyn"></div>
 <div id="compl"></div>
-<h2>Магазини, що продають нижче РРЦ</h2>
+<div id="brandsBox"></div>
+<h2 id="lh">Магазини, що продають нижче РРЦ</h2>
+<div class="views" id="views"><button data-v="shops" class="on">За магазинами</button><button data-v="items">За товарами</button></div>
 <div class="filters">
   <select id="fg" style="display:none"><option value="">Усі менеджери</option><option value="__none">Без менеджера</option></select>
   <select id="fb"><option value="">Усі бренди</option></select>
   <input type="search" id="fq" placeholder="Пошук: магазин, код або назва товару">
+  <select id="fs"><option value="n">Сортувати: за кількістю</option><option value="gap">за сумою заниження</option><option value="diff">за найбільшим відхиленням</option><option value="old">довше порушують</option><option value="new">нові спершу</option></select>
   <label class="cb"><input type="checkbox" id="fm"> без маркетплейсів</label>
+  <label class="cb"><input type="checkbox" id="fn"> лише нові за тиждень</label>
   <button class="btn" id="csv">Завантажити в Excel</button>
 </div>
 <div id="list"></div>
@@ -189,6 +207,17 @@ const dn = d => String(d || '').split('.').map(l => /^xn--/i.test(l) ? pdec_(l.s
 const el = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 const money = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' грн';
 const pct = n => (n > 0 ? '+' : '') + String(n).replace('.', ',') + '%';
+// з 10.12.2026: похідні поля магазину — сума заниження, з якого дня порушує (за позиціями), чи новий за тиждень
+const dayT = d => { const m = String(d || '').match(/(\d{2})\.(\d{2})\.(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : 0; };
+const WEEK = Date.now() - 7 * 864e5;
+D.shops.forEach(s => {
+  s.gap = s.items.reduce((a, i) => a + Math.max(0, i.rrp - i.p), 0);
+  const ts = s.items.map(i => dayT(i.since)).filter(Boolean);
+  s.first = ts.length ? Math.min.apply(null, ts) : dayT(s.since);
+  if (!s.since && s.first) { const d = new Date(s.first); s.since = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }
+  s.hlOnly = s.items.every(i => i.hl);
+  s.isNew = !!s.first && s.first >= WEEK;
+});
 
 $('sub').textContent = 'Постачальник: ' + D.supplier + (D.updated ? ' · дані на ' + D.updated : '');
 // з 19.11.2026: до якого числа діє доступ
@@ -202,6 +231,7 @@ function kpi(val, label, cls) { const k = el('div', 'kpi' + (cls ? ' ' + cls : '
 kpi(D.kpi.shops, 'магазинів нижче РРЦ' + (D.kpi.shops !== D.kpi.shopsNoMp ? ' (з них маркетплейсів: ' + (D.kpi.shops - D.kpi.shopsNoMp) + ')' : ''), 'red');
 kpi(D.kpi.items, 'товарних позицій нижче РРЦ', 'red');
 kpi(D.kpi.avg ? pct(D.kpi.avg) : '—', 'середнє відхилення від РРЦ');
+(function () { const g = D.shops.reduce((a, x) => a + x.gap, 0); if (g) kpi(g >= 1e6 ? String(Math.round(g / 1e4) / 100).replace('.', ',') + ' млн грн' : money(g), 'сума заниження (по 1 шт. кожної позиції)', 'red'); })();
 kpi(D.kpi.checkedShops, 'магазинів під моніторингом (' + D.kpi.checkedPages + ' сторінок)');
 if (D.kpi.fixed30) kpi(D.kpi.fixed30, 'позицій виправлено за 30 днів', 'green');
 if (D.kpi.repeat) kpi(D.kpi.repeat, 'магазинів знову знизили ціну після виправлення', 'red');
@@ -214,28 +244,56 @@ if (D.kpi.repeat) kpi(D.kpi.repeat, 'магазинів знову знизил�
   box.appendChild(el('h2', '', 'Динаміка'));
   const card = el('div', 'card'); box.appendChild(card);
   const cur = T[T.length - 1];
+  const share = x => x.m ? Math.round(x.s / x.m * 1000) / 10 : null;
   if (cur) {
     const ago = T.filter(x => x.t <= cur.t - 6 * 864e5).pop() || T[0];
     if (ago && ago !== cur) {
-      const dd = (a, b, f) => { const v = a - b; return v === 0 ? 'без змін' : (v < 0 ? '▼ ' : '▲ ') + f(Math.abs(v)); };
-      card.appendChild(el('div', '', 'Порівняно з ' + ago.d + ': магазинів-порушників ' + dd(cur.s, ago.s, String) +
-        ', позицій ' + dd(cur.i, ago.i, String) + '.'));
+      const dd = (a, b) => { const v = a - b; return v === 0 ? 'без змін' : (v < 0 ? '▼ ' : '▲ ') + Math.abs(v); };
+      const p = el('div');
+      p.appendChild(el('b', '', 'Порівняно з ' + ago.d + ': '));
+      p.appendChild(document.createTextNode('магазинів-порушників ' + dd(cur.s, ago.s) + ', позицій ' + dd(cur.i, ago.i) + '.'));
+      card.appendChild(p);
+      // з 10.12.2026: зростання часто — не нові порушення, а ширший моніторинг (Prom, Hotline, каталоги продавців)
+      if (cur.m && ago.m) {
+        const sh0 = share(ago), sh1 = share(cur);
+        const q = el('div', 'sub');
+        q.textContent = 'Під моніторингом магазинів: ' + ago.m + ' → ' + cur.m + (cur.m > ago.m ? ' (+' + (cur.m - ago.m) + ', розширено пошук)' : '') +
+          '. Частка магазинів, що порушують: ' + String(sh0).replace('.', ',') + '% → ' + String(sh1).replace('.', ',') + '%' +
+          (Math.abs(sh1 - sh0) < 2 ? ' — практично без змін: зростання кількості пояснюється тим, що перевіряємо більше магазинів.' :
+            sh1 > sh0 ? ' — порушників стало більше й у відносних числах.' : ' — у відносних числах порушників менше.');
+        card.appendChild(q);
+      }
     }
   }
   const NS = 'http' + '://www.w3.org/2000/svg';
   const svg = (w, h) => { const e = document.createElementNS(NS, 'svg'); e.setAttribute('viewBox', '0 0 ' + w + ' ' + h); e.setAttribute('width', '100%'); e.style.maxWidth = w + 'px'; e.style.display = 'block'; e.style.marginTop = '10px'; return e; };
   const node = (t, a, txt) => { const e = document.createElementNS(NS, t); Object.keys(a).forEach(k => e.setAttribute(k, a[k])); if (txt !== undefined) e.textContent = txt; return e; };
-  if (T.length >= 2) {
-    card.appendChild(el('div', 'sub', 'Магазинів нижче РРЦ (червоне) і позицій нижче РРЦ (сіре) по днях'));
-    const W = 680, H = 180, P = 28, s = svg(W, H);
-    const max = Math.max.apply(null, T.map(x => Math.max(x.i, x.s))) || 1;
-    const X = k => P + (W - 2 * P) * (T.length === 1 ? 0 : k / (T.length - 1)), Y = v => H - P - (H - 2 * P) * v / max;
-    [['i', '#9aa3b2'], ['s', '#c8372d']].forEach(([f, c]) => {
-      s.appendChild(node('polyline', { points: T.map((x, k) => X(k) + ',' + Y(x[f])).join(' '), fill: 'none', stroke: c, 'stroke-width': 2 }));
-      const lx = T.length - 1; s.appendChild(node('text', { x: X(lx) + 4, y: Y(T[lx][f]) + 4, 'font-size': 11, fill: c }, T[lx][f]));
+  const lines = (title, series, unit) => {
+    const box = el('div'); box.appendChild(el('div', 'sub', title));
+    const W = 520, H = 170, P = 30, s = svg(W, H);
+    const vals = []; series.forEach(x => T.forEach(t => { const v = x.f(t); if (v != null) vals.push(v); }));
+    const max = Math.max.apply(null, vals) || 1;
+    const X = k => P + (W - 2 * P - 30) * (T.length === 1 ? 0 : k / (T.length - 1)), Y = v => H - P - (H - 2 * P) * v / max;
+    series.forEach(x => {
+      const pts = T.map((t, k) => x.f(t) == null ? null : X(k) + ',' + Y(x.f(t))).filter(Boolean);
+      if (pts.length > 1) s.appendChild(node('polyline', { points: pts.join(' '), fill: 'none', stroke: x.c, 'stroke-width': 2, 'stroke-dasharray': x.dash || '' }));
+      const lx = T.length - 1, lv = x.f(T[lx]);
+      if (lv != null) s.appendChild(node('text', { x: X(lx) + 4, y: Y(lv) + 4, 'font-size': 11, fill: x.c }, String(lv).replace('.', ',') + (unit || '')));
     });
     [0, T.length - 1].forEach(k => s.appendChild(node('text', { x: X(k), y: H - 8, 'font-size': 11, fill: '#6b7383', 'text-anchor': k ? 'end' : 'start' }, T[k].d)));
-    card.appendChild(s);
+    box.appendChild(s);
+    const lg = el('div', 'sub'); lg.style.fontSize = '12px';
+    series.forEach(x => { const sp = el('span'); sp.style.marginRight = '14px'; const d = el('span', '', x.dash ? '- - ' : '— '); d.style.color = x.c; d.style.fontWeight = '700'; sp.appendChild(d); sp.appendChild(document.createTextNode(x.n)); lg.appendChild(sp); });
+    box.appendChild(lg);
+    return box;
+  };
+  if (T.length >= 2) {
+    const two = el('div', 'two');
+    const hasM = T.some(t => t.m);
+    two.appendChild(lines('Магазини', [{ n: 'під моніторингом', c: '#2f5bd3', dash: '5 4', f: t => t.m || null }, { n: 'нижче РРЦ', c: '#c8372d', f: t => t.s }].filter(x => hasM || x.n !== 'під моніторингом')));
+    two.appendChild(hasM ? lines('Частка магазинів, що порушують', [{ n: '% від магазинів під моніторингом', c: '#c8372d', f: t => share(t) }], '%')
+                         : lines('Позиції нижче РРЦ', [{ n: 'позицій', c: '#9aa3b2', f: t => t.i }]));
+    card.appendChild(two);
   } else {
     card.appendChild(el('div', 'sub', 'Щоденна статистика збирається з 16.11.2026 — графік по днях з’явиться за кілька днів.'));
   }
@@ -269,19 +327,43 @@ if (D.complaints.length) {
     card.appendChild(el('div', 'sub', 'Виправили ціну: ' + c.fixed + ' поз.' +
       (c.gone ? ' · прибрали з продажу / немає в наявності: ' + c.gone : '') + ' · зараз нижче РРЦ: ' + c.now + ' поз.' +
       ' · магазинів без порушень зараз: ' + c.shopsClean + ' з ' + c.shopsAll));
-    const chips = el('div', 'chips');
-    card.appendChild(el('div', 'sub', 'На плашці: скільки позицій магазин виправив і скільки зараз нижче РРЦ. Зелений — зараз порушень немає; жовтий — частину виправив, але ще є нижче РРЦ; червоний — нічого не виправив. 🔁 повторно — магазин виправив позицію, а потім знову опустив її ціну нижче РРЦ; у списку позицій вона позначена «🔁 знову знизив». На смузі: зелене — виправлено, жовте — прибрали з продажу, червоне — зараз нижче РРЦ.'));
+    // з 10.12.2026: компактна таблиця замість плашок — сортування, перші 15, «показати всіх»
     const note = el('div', 'sub');
-    c.stores.forEach(s => {
-      const t = dn(s.d) + (s.fixed ? ' · виправив ' + s.fixed : '') + (s.gone ? ' · прибрав ' + s.gone : '') + (s.now ? ' · нижче РРЦ ' + s.now : '');
-      const ch = el('span', 'chip link ' + (!s.now ? 'ok' : (s.fixed || s.gone ? 'part' : 'bad')), t);
-      ch.title = 'Показати позиції магазину нижче';
-      const rp = D.rep && D.rep[String(s.d).toLowerCase()];
-      if (rp) { ch.appendChild(el('span', 'rp', '🔁 повторно')); ch.title = 'Після виправлення знову знизив ціну (' + rp.n + ' поз., останній раз ' + rp.last + '). ' + ch.title; }
-      ch.onclick = () => showShop(s.d, note);           // з 16.11.2026: клік — до магазину у списку нижче
-      chips.appendChild(ch);
-    });
-    card.appendChild(chips);
+    const rows = c.stores.map(s => Object.assign({ all: s.fixed + s.gone + s.now }, s));
+    let sortK = 'now', showAll = false;
+    const tw = el('div'); card.appendChild(tw);
+    const draw = () => {
+      tw.textContent = '';
+      const t = el('table', 'mini'), hr = el('tr');
+      const cols = [['d', 'Магазин'], ['fixed', 'Виправив'], ['gone', 'Прибрав'], ['now', 'Зараз нижче РРЦ'], ['p', '']];
+      cols.forEach(([k, txt]) => { const th = el('th', (k === sortK ? 'on' : '') + (/fixed|gone|now/.test(k) ? ' n' : ''), txt + (k === sortK ? ' ▾' : '')); if (k !== 'p') th.onclick = () => { sortK = k; draw(); }; hr.appendChild(th); });
+      t.appendChild(hr);
+      const sorted = rows.slice().sort((a, b) => sortK === 'd' ? String(a.d).localeCompare(String(b.d)) : (b[sortK] - a[sortK]) || (b.now - a.now));
+      (showAll ? sorted : sorted.slice(0, 15)).forEach(s => {
+        const tr = el('tr', 'r');
+        const td = el('td'); td.appendChild(el('span', '', dn(s.d)));
+        const rp = D.rep && D.rep[String(s.d).toLowerCase()];
+        if (rp) { const r = el('span', 'tag rep2', '🔁 повторно'); r.title = 'Після виправлення знову знизив ціну (' + rp.n + ' поз., останній раз ' + rp.last + ')'; td.appendChild(r); }
+        tr.appendChild(td);
+        const n1 = el('td', 'num', s.fixed || '—'); if (s.fixed) n1.style.color = 'var(--green)'; tr.appendChild(n1);
+        tr.appendChild(el('td', 'num', s.gone || '—'));
+        const n3 = el('td', 'num', s.now || '0'); n3.style.fontWeight = '600'; n3.style.color = s.now ? 'var(--red)' : 'var(--green)'; tr.appendChild(n3);
+        const pb = el('td'), mb = el('div', 'mb');
+        const f = el('i', 'f'); f.style.width = (s.all ? s.fixed / s.all * 100 : 0) + '%';
+        const g = el('i', 'g'); g.style.width = (s.all ? s.gone / s.all * 100 : 0) + '%';
+        mb.appendChild(f); mb.appendChild(g); pb.appendChild(mb); tr.appendChild(pb);
+        tr.title = 'Показати позиції магазину нижче';
+        tr.onclick = () => showShop(s.d, note);
+        t.appendChild(tr);
+      });
+      const w = el('div'); w.style.overflowX = 'auto'; w.appendChild(t); tw.appendChild(w);
+      if (rows.length > 15) {
+        const b = el('button', 'btn more', showAll ? 'Згорнути' : 'Показати всіх (' + rows.length + ')');
+        b.onclick = () => { showAll = !showAll; draw(); }; tw.appendChild(b);
+      }
+    };
+    draw();
+    card.appendChild(el('div', 'sub', 'Натисніть на рядок, щоб перейти до позицій магазину; на заголовок колонки — щоб відсортувати. Смуга: зелене — виправлено, жовте — прибрали з продажу, червоне — зараз нижче РРЦ. 🔁 повторно — магазин виправив позицію, а потім знову опустив ціну нижче РРЦ.'));
     card.appendChild(note);
     $('compl').appendChild(card);
   });
@@ -380,6 +462,43 @@ const brands = {};
 D.shops.forEach(s => s.items.forEach(i => { if (i.b) brands[i.b] = (brands[i.b] || 0) + 1; }));
 Object.keys(brands).sort().forEach(b => { const o = el('option', '', b + ' (' + brands[b] + ')'); o.value = b; $('fb').appendChild(o); });
 
+// з 10.12.2026: порушення по брендах — скільки магазинів і позицій; клік — фільтр списку нижче
+(function brandBars() {
+  const by = {};
+  D.shops.forEach(s => s.items.forEach(i => {
+    const b = i.b || 'інше'; const x = by[b] = by[b] || { b: b, items: 0, shops: {}, gap: 0 };
+    x.items++; x.shops[s.d] = 1; x.gap += Math.max(0, i.rrp - i.p);
+  }));
+  const L = Object.keys(by).map(k => Object.assign(by[k], { ns: Object.keys(by[k].shops).length })).sort((a, b) => b.items - a.items);
+  if (L.length < 2) return;
+  const box = $('brandsBox');
+  box.appendChild(el('h2', '', 'Порушення по брендах'));
+  const card = el('div', 'card'); box.appendChild(card);
+  card.appendChild(el('div', 'sub', 'Довжина смуги — позиції нижче РРЦ. Натисніть на бренд, щоб показати лише його порушення в списку нижче.'));
+  const wrap = el('div', 'brands'); card.appendChild(wrap);
+  const max = L[0].items;
+  const draw = () => {
+    wrap.textContent = '';
+    L.slice(0, 14).forEach(x => {
+      const r = el('div', 'br' + ($('fb').value === x.b ? ' on' : ''));
+      r.appendChild(el('b', '', x.b));
+      const bar = el('div'); const bb = el('div', 'bb'); bb.style.width = Math.max(2, x.items / max * 100) + '%'; bar.appendChild(bb); r.appendChild(bar);
+      r.appendChild(el('span', 'bt', x.items + ' поз. · ' + x.ns + ' маг.'));
+      r.title = 'Сума заниження: ' + money(x.gap);
+      r.onclick = () => { $('fb').value = $('fb').value === x.b ? '' : x.b; draw(); render(); $('lh').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      wrap.appendChild(r);
+    });
+  };
+  draw();
+  $('fb').addEventListener('input', draw);
+})();
+let VIEW = 'shops';
+document.querySelectorAll('#views button').forEach(b => b.onclick = () => {
+  VIEW = b.dataset.v; document.querySelectorAll('#views button').forEach(x => x.classList.toggle('on', x === b));
+  $('lh').textContent = VIEW === 'items' ? 'Товари, які продають нижче РРЦ' : 'Магазини, що продають нижче РРЦ';
+  render();
+});
+
 // З 16.11.2026: показати магазин зі звернень у списку нижче (відкритим), якщо він ще порушує
 function showShop(d, note) {
   d = String(d).toLowerCase();
@@ -396,15 +515,26 @@ function showShop(d, note) {
   }
 }
 function render() {
-  const fb = $('fb').value, q = $('fq').value.trim().toLowerCase(), fm = $('fm').checked, fg = $('fg').value;
+  const fb = $('fb').value, q = $('fq').value.trim().toLowerCase(), fm = $('fm').checked, fg = $('fg').value, fn = $('fn').checked, fs = $('fs').value;
   const list = $('list'); list.textContent = '';
   let shown = 0;
   CUR = [];
+  // з 10.12.2026: спершу відбираємо, потім сортуємо (кількість / сума заниження / відхилення / тривалість / нові)
+  const pick = [];
   D.shops.forEach(s => {
     if (fm && s.mp) return;
+    if (fn && !s.isNew) return;
     if (fg && (fg === '__none' ? s.mgr : s.mgr !== fg)) return;
     let items = s.items.filter(i => !fb || i.b === fb);
     if (q && s.d.toLowerCase().indexOf(q) < 0 && dn(s.d).toLowerCase().indexOf(q) < 0) items = items.filter(i => (i.v + ' ' + i.n).toLowerCase().indexOf(q) >= 0);
+    if (!items.length) return;
+    pick.push({ s: s, items: items, gap: items.reduce((a, i) => a + Math.max(0, i.rrp - i.p), 0) });
+  });
+  const cmp = { n: (a, b) => b.items.length - a.items.length, gap: (a, b) => b.gap - a.gap, diff: (a, b) => a.items[0].diff - b.items[0].diff,
+    old: (a, b) => (a.s.first || 9e15) - (b.s.first || 9e15), new: (a, b) => (b.s.first || 0) - (a.s.first || 0) }[fs] || null;
+  if (cmp && fs !== 'n') pick.sort((a, b) => cmp(a, b) || b.items.length - a.items.length);
+  if (VIEW === 'items') return renderItems(pick);
+  pick.forEach(({ s, items, gap }) => {
     if (!items.length) return;
     shown++;
     items.forEach(i => CUR.push({ s: s, i: i }));
@@ -412,14 +542,17 @@ function render() {
     const btn = el('button');
     const name = el('div'); name.appendChild(el('span', 'dom', dn(s.d))); if (s.mp) name.appendChild(el('span', 'tag', 'маркетплейс'));
     if (s.rep) name.appendChild(el('span', 'tag rep', 'повторно'));
+    if (s.isNew) { const nt = el('span', 'tag new', 'новий'); nt.title = 'Перше порушення — за останні 7 днів'; name.appendChild(nt); }
     if (s.mgr) name.appendChild(el('span', 'mgr', s.mgr));
     if (s.rep) name.appendChild(el('div', 'sub', 'після виправлення знову знизив ціну: ' + s.rep.n + ' поз., останній раз ' + s.rep.last));
     if (s.since) name.appendChild(el('div', 'sub', 'порушує щонайменше з ' + s.since));
+    else if (s.hlOnly) name.appendChild(el('div', 'sub', 'ціни з Hotline · перевірено ' + (items[0].at || '')));
     if (s.legal) name.appendChild(el('div', 'sub', s.legal));
     if (s.sn) name.appendChild(el('div', 'sub', 'продавець на ' + s.dom));
     if (s.also) name.appendChild(el('div', 'sub', 'той самий магазин: ' + s.also));
     const cnt = el('div', 'cnt'); cnt.appendChild(el('b', '', items.length)); cnt.appendChild(document.createTextNode(' поз.'));
-    btn.appendChild(name); btn.appendChild(cnt); btn.appendChild(el('div', 'worst', pct(items[0].diff)));
+    const gp = el('div', 'gap'); gp.appendChild(el('b', '', money(gap))); gp.appendChild(el('div', '', 'заниження')); gp.title = 'Сума (РРЦ − ціна) по 1 шт. кожної позиції';
+    btn.appendChild(name); btn.appendChild(cnt); btn.appendChild(gp); btn.appendChild(el('div', 'worst', pct(items[0].diff)));
     if (OPEN[s.d]) box.classList.add('open');
     btn.onclick = () => { box.classList.toggle('open'); OPEN[s.d] = box.classList.contains('open'); };
     box.appendChild(btn);
@@ -465,7 +598,48 @@ function render() {
   });
   if (!shown) list.appendChild(el('div', 'empty', 'Порушень не знайдено'));
 }
-['fg', 'fb', 'fq', 'fm'].forEach(id => $(id).addEventListener('input', render));
+['fg', 'fb', 'fq', 'fm', 'fn', 'fs'].forEach(id => $(id).addEventListener('input', render));
+// з 10.12.2026: вид «за товарами» — які коди продають нижче РРЦ найбільше магазинів
+function renderItems(pick) {
+  const list = $('list'); list.textContent = '';
+  const by = {};
+  pick.forEach(({ s, items }) => items.forEach(i => {
+    CUR.push({ s: s, i: i });
+    const x = by[i.v] = by[i.v] || { v: i.v, n: i.n, b: i.b, rrp: i.rrp, rows: [] };
+    x.rows.push({ s: s, i: i });
+  }));
+  const L = Object.keys(by).map(k => by[k]);
+  L.forEach(x => { x.rows.sort((a, b) => a.i.p - b.i.p); x.min = x.rows[0].i.p; x.gap = x.rows.reduce((a, r) => a + Math.max(0, r.i.rrp - r.i.p), 0); });
+  const fs = $('fs').value;
+  L.sort(fs === 'gap' ? (a, b) => b.gap - a.gap : fs === 'diff' ? (a, b) => a.rows[0].i.diff - b.rows[0].i.diff : (a, b) => b.rows.length - a.rows.length || b.gap - a.gap);
+  if (!L.length) { list.appendChild(el('div', 'empty', 'Порушень не знайдено')); return; }
+  L.forEach(x => {
+    const box = el('div', 'shop prd'), btn = el('button');
+    const name = el('div'); name.appendChild(el('span', 'dom', x.n));
+    name.appendChild(el('div', 'sub', 'код ' + x.v + (x.b ? ' · ' + x.b : '') + ' · РРЦ ' + money(x.rrp) + ' · найнижча ціна ' + money(x.min) + ' (' + dn(x.rows[0].s.d) + ')'));
+    const cnt = el('div', 'cnt'); cnt.appendChild(el('b', '', x.rows.length)); cnt.appendChild(document.createTextNode(' маг.'));
+    const gp = el('div', 'gap'); gp.appendChild(el('b', '', money(x.gap))); gp.appendChild(el('div', '', 'заниження'));
+    btn.appendChild(name); btn.appendChild(cnt); btn.appendChild(gp); btn.appendChild(el('div', 'worst', pct(x.rows[0].i.diff)));
+    const key = 'v:' + x.v; if (OPEN[key]) box.classList.add('open');
+    btn.onclick = () => { box.classList.toggle('open'); OPEN[key] = box.classList.contains('open'); };
+    box.appendChild(btn);
+    const det = el('div', 'det'), t = el('table'), hr = el('tr');
+    ['Магазин', 'Ціна в магазині', 'Відхилення', 'Нижче РРЦ з', 'Перевірено', ''].forEach(h => hr.appendChild(el('th', '', h)));
+    t.appendChild(hr);
+    x.rows.forEach(({ s, i }) => {
+      const tr = el('tr');
+      const td = el('td'); td.appendChild(el('span', '', dn(s.d))); if (s.mp) td.appendChild(el('span', 'tag', 'маркетплейс')); if (i.hl) td.appendChild(el('span', 'tag', 'Hotline')); if (s.mgr) td.appendChild(el('span', 'mgr', s.mgr));
+      tr.appendChild(td);
+      tr.appendChild(el('td', 'num', money(i.p)));
+      tr.appendChild(el('td', 'neg', pct(i.diff)));
+      tr.appendChild(el('td', 'since', sinceTxt(i.since)));
+      tr.appendChild(el('td', '', i.at));
+      const l = el('td'); if (i.u) { const a = el('a', '', 'сторінка ↗'); a.href = i.u; a.target = '_blank'; a.rel = 'noopener'; l.appendChild(a); } tr.appendChild(l);
+      t.appendChild(tr);
+    });
+    det.appendChild(t); box.appendChild(det); list.appendChild(box);
+  });
+}
 render();
 }
 </script></body></html>
