@@ -76,6 +76,24 @@ a{color:var(--accent)}.empty{color:var(--mute);padding:20px;text-align:center}
 .topnav a:hover{background:var(--bg);color:var(--ink)}.topnav a.on{background:var(--ink);color:#fff}
 .topnav svg{width:16px;height:16px;flex:none}
 @media(max-width:600px){.topnav{display:flex}.topnav a{flex:1;justify-content:center;padding:8px 6px;font-size:13px}}
+.hist{margin:6px 0 0}.hist rect.b{cursor:pointer}.hist rect.b:hover{opacity:.8}
+.rng{display:inline-flex;gap:6px;align-items:center;font-size:13px;background:#eef2fc;color:var(--accent);border-radius:8px;padding:4px 8px}
+.rng button{border:0;background:none;color:var(--accent);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+table.sel td{padding:7px 12px}table.sel tr.row{cursor:pointer}table.sel tr.row:hover td{background:#fafbfc}
+tr.det td{background:#fafbfc;white-space:normal;font-size:12px;color:var(--mute);padding:6px 12px 10px 48px}
+tr.grp td{background:#f4f6fa;cursor:pointer;font-size:13px;white-space:normal}tr.grp td b{color:var(--ink)}tr.grp .arr{display:inline-block;width:14px;color:var(--mute)}
+tr.gm td:nth-child(2){padding-left:28px}
+.pill{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;line-height:18px}
+.pill.yes{background:var(--green-bg);color:var(--green)}.pill.no{background:var(--red-bg);color:var(--red)}
+.pill.ask{background:#fdf5d6;color:var(--amber)}.pill.unk{background:#f0f2f5;color:var(--mute)}
+.tag.g{border-color:#d7dbe2;background:#f6f7f9}
+.chg{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff}
+.chip b{font-size:14px}.chip.dn b{color:var(--red)}.chip.up b{color:var(--green)}.chip.nw b{color:var(--accent)}
+.chl{margin-top:8px;font-size:13px}.chl summary{cursor:pointer;color:var(--accent)}
+.chl .ln{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);align-items:baseline;flex-wrap:wrap}
+.chl .ln .w{margin-left:auto;white-space:nowrap}.chl .ln s{color:var(--mute)}
+@media(max-width:600px){table.sel th:nth-child(6),table.sel td.fd{display:none}tr.det td{padding-left:12px}}
 </style></head><body><div class="wrap">
 <nav class="topnav" id="topnav"><a href="/rrc/" data-p="rrc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5v5c0 4.7-3.8 8.3-9 9.5-5.2-1.2-9-4.8-9-9.5v-5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Порушення РРЦ</a><a href="/rynok/" data-p="rynok" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Ціни ринку</a></nav>
 <script>(function(){var k=new URLSearchParams(location.search).get('k');if(!k)return;document.querySelectorAll('#topnav a').forEach(function(a){a.href=a.getAttribute('href')+'?k='+encodeURIComponent(k);});})();</script>
@@ -232,8 +250,12 @@ function product(P) {
         'РРЦ ' + (Math.abs(dm) < 1 ? 'дорівнює медіані ринку' : (dm > 0 ? 'вища за медіану ринку на ' : 'нижча за медіану ринку на ') + String(Math.abs(dm)).replace('.', ',') + ' %') +
         '; найнижча ціна — на ' + String(Math.round((P.rrp - prices[0]) / P.rrp * 1000) / 10).replace('.', ',') + ' % нижче РРЦ.';
     box.appendChild(v);
-    box.appendChild(el('h3', '', 'Де РРЦ серед цін продавців'));
-    box.appendChild(strip(P, inStock, box));
+  }
+  changes(P, box);
+  if (prices.length >= 3 && P.rrp) {
+    box.appendChild(el('h3', '', 'Розподіл цін продавців'));
+    box.appendChild(histo(P, inStock.filter(s => s.d !== SUPPLIER_DOM), r => setRange(r)));
+    box.appendChild(el('div', 'sub', 'Кожен стовпчик — скільки продавців у цьому ціновому діапазоні; червоні — нижче РРЦ. Натисніть на стовпчик, щоб показати цих продавців у таблиці.'));
   }
 
   if (P.hist.length >= 2) {
@@ -244,44 +266,96 @@ function product(P) {
     box.appendChild(el('div', 'sub', 'Графік з\'явиться після кількох днів спостережень.'));
   }
 
-  box.appendChild(el('h3', '', 'Усі продавці'));
+  const th3 = el('h3', '', 'Усі продавці'); box.appendChild(th3);
   const f = el('div', 'filters');
   const lab = (txt, on) => { const l = el('label', 'cb'); const c = el('input'); c.type = 'checkbox'; c.checked = !!on; l.appendChild(c); l.appendChild(document.createTextNode(txt)); f.appendChild(l); return c; };
-  const cBelow = lab('лише нижче РРЦ'), cStock = lab('лише з наявністю «є»');
+  const cBelow = lab('лише нижче РРЦ'), cStock = lab('лише з наявністю «є»'), cGroup = lab('групувати однакові ціни', true);
+  const rngBox = el('span'); f.appendChild(rngBox);
   const dl = el('button', 'btn', 'Завантажити в Excel'); f.appendChild(dl);
   box.appendChild(f);
   const tw = el('div', 'tw'); box.appendChild(tw);
+  let rng = null;
+  const setRange = r => {
+    rng = r; rngBox.textContent = '';
+    if (r) {
+      const c = el('span', 'rng', fmt(r[0]) + ' – ' + fmt(r[1]));
+      const x = el('button', '', '×'); x.title = 'Показати всіх'; x.onclick = () => setRange(null); c.appendChild(x); rngBox.appendChild(c);
+      th3.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    draw();
+  };
+  const avCell = s => {
+    const av = s.a || (s.st === 'немає в наявності' ? 'немає' : /не читається/.test(s.note) ? 'не перевірено' : 'не вказано');
+    const td = el('td');
+    const m = { 'є': ['yes', 'є'], 'немає': ['no', 'немає'], 'уточнити': ['ask', 'уточнити'], 'не перевірено': ['unk', 'не перевірено'], 'не вказано': ['unk', '—'] }[av] || ['unk', av];
+    const p = el('span', 'pill ' + m[0], m[1]);
+    p.title = av === 'не вказано' ? 'Магазин не показує наявність на сторінці товару' : av === 'уточнити' ? 'На Hotline: «уточнюйте у продавця»' :
+      av === 'не перевірено' ? 'Сайт магазину не пускає автоматичну перевірку' : '';
+    td.appendChild(p); return td;
+  };
   const draw = () => {
-    const rows = P.sellers.filter(s => (!cBelow.checked || s.st === 'нижче РРЦ') && (!cStock.checked || s.a === 'є'));
+    const rows = P.sellers.filter(s => (!cBelow.checked || s.st === 'нижче РРЦ') && (!cStock.checked || s.a === 'є') &&
+      (!rng || (s.p >= rng[0] && s.p < rng[1] && s.d !== SUPPLIER_DOM && s.st !== UNV)));
     tw.textContent = '';
     if (!rows.length) { tw.appendChild(el('div', 'empty', 'Немає продавців за цим фільтром.')); return; }
-    const t = el('table'), h = el('tr');
-    ['#', 'Магазин', 'Ціна', 'До РРЦ', 'Наявність', 'Вперше знайдено', 'Назва на сторінці', ''].forEach(x => h.appendChild(el('th', '', x)));
+    const t = el('table', 'sel'), h = el('tr');
+    ['#', 'Магазин', 'Ціна', 'До РРЦ', 'Наявність', 'Вперше', ''].forEach((x, i) => { const c = el('th', i === 5 ? 'fd' : '', x); h.appendChild(c); });
     t.appendChild(h);
-    rows.forEach((s, i) => {
-      const r = el('tr'); r.id = 'r' + P.code + '_' + P.sellers.indexOf(s);
-      if (s.d === SUPPLIER_DOM) r.className = 'sup';
-      if (s.st === UNV) { r.className = 'unv'; r.title = 'Сайт магазину не пускає автоматичну перевірку, ціна з Google Покупок може бути застарілою. У підсумки не враховано.'; }
-      r.appendChild(el('td', 'num', String(i + 1)));
+    let n = 0;
+    const addRow = (s, grp) => {
+      const r = el('tr', 'row'); r.id = 'r' + P.code + '_' + P.sellers.indexOf(s);
+      if (s.d === SUPPLIER_DOM) r.classList.add('sup');
+      if (s.st === UNV) r.classList.add('unv');
+      if (grp) { r.classList.add('gm'); r.dataset.g = grp; r.style.display = 'none'; }
+      r.appendChild(el('td', 'num', String(++n)));
       const td = el('td'); const a = el('a', '', s.s ? s.s : s.d); a.href = s.u; a.target = '_blank'; a.rel = 'noopener'; td.appendChild(a);
       if (s.s) td.appendChild(el('span', 'tag', s.d));
       if (s.d === SUPPLIER_DOM) td.appendChild(el('span', 'tag', 'постачальник'));
+      if (s.st === UNV) { const g = el('span', 'tag g', 'ціна з Google'); g.title = 'Сайт магазину не пускає перевірку — ціна з Google Покупок, може бути застарілою. У підсумки не враховано.'; td.appendChild(g); }
       r.appendChild(td);
-      r.appendChild(el('td', 'num', fmt(s.p) + (s.st === UNV ? ' ?' : '')));
+      r.appendChild(el('td', 'num', fmt(s.p)));
       r.appendChild(el('td', s.diff == null || s.st === UNV ? 'num' : s.diff <= -1 ? 'neg' : s.diff >= 1 ? 'pos' : 'num', s.diff == null ? '' : pct(s.diff)));
-      const av = s.a || (s.st === 'немає в наявності' ? 'немає' : /не читається/.test(s.note) ? 'не перевірено' : 'не вказано');
-      r.appendChild(el('td', av === 'є' ? 'yes' : (av === 'не вказано' || av === 'не перевірено' || av === 'уточнити') ? 'unk' : av === 'немає' ? 'no' : '', av === 'уточнити' ? 'уточнити наявність' : av));
-      r.appendChild(el('td', '', s.first));
-      r.appendChild(el('td', 't', s.t + (s.note ? ' (' + s.note + ')' : '')));
+      r.appendChild(avCell(s));
+      r.appendChild(el('td', 'fd', (s.first || '').slice(0, 5)));
       r.appendChild(rejCell(P, s));
-      t.appendChild(r);
-    });
+      const det = el('tr', 'det'); det.style.display = 'none';
+      const dt = el('td'); dt.colSpan = 7;
+      dt.textContent = 'Назва на сторінці: ' + (s.t || '—') + (s.note ? ' · ' + s.note : '') + (s.src ? ' · джерело: ' + s.src : '') + (s.first ? ' · вперше знайдено ' + s.first : '');
+      det.appendChild(dt);
+      if (grp) det.dataset.g = grp;
+      r.onclick = e => { if (e.target.closest('a,button')) return; det.style.display = det.style.display === 'none' ? '' : 'none'; };
+      t.appendChild(r); t.appendChild(det);
+    };
+    let i = 0, gi = 0;
+    while (i < rows.length) {
+      let j = i;
+      while (j + 1 < rows.length && Math.round(rows[j + 1].p) === Math.round(rows[i].p) && rows[j + 1].st !== UNV && rows[i].st !== UNV) j++;
+      const g = rows.slice(i, j + 1);
+      if (cGroup.checked && g.length >= 3) {
+        const id = P.code + '_g' + (gi++);
+        const gr = el('tr', 'grp'), c = el('td'); c.colSpan = 7;
+        const arr = el('span', 'arr', '▸'); c.appendChild(arr);
+        const s0 = g[0];
+        c.appendChild(el('b', '', g.length + ' продавців × ' + fmt(s0.p)));
+        if (s0.diff != null) { const d = el('span', s0.diff <= -1 ? '' : '', ' (' + pct(s0.diff) + ')'); if (s0.diff <= -1) d.style.color = 'var(--red)'; c.appendChild(d); }
+        const round = /(99|00|90)$/.test(String(Math.round(s0.p)));
+        c.appendChild(el('span', 'sub', ' · однакова ціна до гривні' + (round && g.length < 5 ? '' : ' — ймовірно, спільне джерело (дропшипінг або один постачальник)') + ': ' +
+          g.slice(0, 4).map(x => x.s || x.d).join(', ') + (g.length > 4 ? '…' : '')));
+        gr.appendChild(c);
+        gr.onclick = () => { const open = arr.textContent === '▸'; arr.textContent = open ? '▾' : '▸';
+          t.querySelectorAll('tr.gm[data-g="' + id + '"]').forEach(x => x.style.display = open ? '' : 'none');
+          if (!open) t.querySelectorAll('tr.det[data-g="' + id + '"]').forEach(x => x.style.display = 'none'); };
+        t.appendChild(gr);
+        g.forEach(s => addRow(s, id));
+      } else g.forEach(s => addRow(s));
+      i = j + 1;
+    }
     tw.appendChild(t);
   };
-  cBelow.onchange = draw; cStock.onchange = draw; draw();
+  cBelow.onchange = draw; cStock.onchange = draw; cGroup.onchange = draw; draw();
   dl.onclick = () => xls([['Магазин', 'Продавець', 'Ціна', 'РРЦ', 'Різниця %', 'Наявність', 'Вперше знайдено', 'Посилання']]
     .concat(P.sellers.map(s => [s.d, s.s, s.p, P.rrp, s.diff == null ? '' : s.diff, s.a, s.first, s.u])), 'Ціни ринку ' + P.code);
-  box.appendChild(el('div', 'sub', 'Наявність — як її вказує сторінка магазину. «Не вказано» — магазин не показує наявність на сторінці товару. «Уточнити наявність» — на Hotline магазин пише «уточнюйте у продавця»; такі продавці не входять у «у наявності» й фільтр «лише з наявністю «є»». «Не перевірено» (сірий рядок, ціна зі знаком «?») — сайт магазину блокує автоматичну перевірку, ціну взято з Google Покупок, вона може бути застарілою; такі ціни не враховуються в мінімумі, медіані й порушеннях РРЦ — подивіться за посиланням.'));
+  box.appendChild(el('div', 'sub', 'Натисніть на рядок, щоб побачити назву товару на сторінці магазину. Наявність — як її вказує магазин: «—» — магазин не показує наявність; «уточнити» — на Hotline магазин пише «уточнюйте у продавця». Сірий рядок з позначкою «ціна з Google» — сайт магазину не пускає автоматичну перевірку, ціна з Google Покупок може бути застарілою; такі ціни не входять у мінімум, медіану й порушення РРЦ. Однакові ціни трьох і більше продавців згорнуто в один рядок — натисніть, щоб розгорнути.'));
   if (P.pages) box.appendChild(el('div', 'sub', 'Перевірено сторінок: ' + P.pages + ', з них відкинуто як інший товар або список товарів: ' + P.rejected + '.'));
   hiddenList(P, box);
   analogs(P, box);
@@ -513,29 +587,98 @@ $('saveBtn').onclick = () => {
 };
 
 // Смуга: кожна точка — продавець, синя лінія — РРЦ
-function strip(P, list, box) {
-  const wrap = el('div', 'strip');
-  const ps = list.map(s => s.p).concat([P.rrp]);
-  let lo = Math.min.apply(null, ps), hi = Math.max.apply(null, ps);
-  const pad = (hi - lo) * 0.06 || hi * 0.03; lo -= pad; hi += pad;
-  const x = p => ((p - lo) / (hi - lo) * 100) + '%';
-  wrap.appendChild(el('div', 'axis'));
-  const r = el('div', 'rrp'); r.style.left = x(P.rrp); r.appendChild(el('span', '', 'РРЦ ' + fmt(P.rrp))); wrap.appendChild(r);
-  list.forEach(s => {
-    const d = el('div', 'dot ' + (s.st === 'нижче РРЦ' ? 'below' : 'ok'));
-    d.style.left = x(s.p); d.title = (s.s ? s.s + ' · ' : '') + s.d + ': ' + fmt(s.p);
-    d.onclick = () => { const row = document.getElementById('r' + P.code + '_' + P.sellers.indexOf(s)); if (row) { row.scrollIntoView({ block: 'center', behavior: 'smooth' }); row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 1500); } };
-    wrap.appendChild(d);
+// Розподіл цін (з 10.12.2026): стовпчики по цінових діапазонах, червоні — нижче РРЦ, лінія РРЦ і медіани
+function histo(P, list, onPick) {
+  const ps = list.filter(s => s.st !== UNV).map(s => s.p).sort((a, b) => a - b);
+  const med = stats(P).med;
+  let lo = Math.min(ps[0], P.rrp), hi = Math.max(ps[ps.length - 1], P.rrp);
+  const raw = (hi - lo) / 18 || hi * 0.01;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(x => x >= raw);
+  lo = Math.floor(lo / step) * step; hi = Math.ceil((hi + 0.01) / step) * step;
+  const nb = Math.max(1, Math.round((hi - lo) / step)), cnt = new Array(nb).fill(0);
+  ps.forEach(p => { cnt[Math.min(nb - 1, Math.floor((p - lo) / step))]++; });
+  const mx = Math.max.apply(null, cnt);
+  const W = 1000, Hh = 190, L = 10, R = 10, T = 42, B = 26, bw = (W - L - R) / nb;
+  const X = p => L + (p - lo) / (hi - lo) * (W - L - R), Y = c => T + (1 - c / mx) * (Hh - T - B);
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); svg.setAttribute('class', 'hist'); svg.style.width = '100%'; svg.style.height = 'auto';
+  const add = (tag, at, txt) => { const e = document.createElementNS(ns, tag); Object.keys(at).forEach(k => e.setAttribute(k, at[k])); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+  add('line', { x1: L, x2: W - R, y1: Hh - B, y2: Hh - B, stroke: '#e4e7ec' });
+  cnt.forEach((c, i) => {
+    if (!c) return;
+    const a = lo + i * step, b = a + step;
+    const r = add('rect', { class: 'b', x: L + i * bw + 1.5, y: Y(c), width: Math.max(1, bw - 3), height: Hh - B - Y(c), rx: 3,
+      fill: b <= P.rrp + 0.5 ? '#c8372d' : a < P.rrp ? '#e08a83' : '#9aa1b0' });
+    const tt = document.createElementNS(ns, 'title'); tt.textContent = fmt(a) + ' – ' + fmt(b) + ': ' + c + ' ' + (c === 1 ? 'продавець' : c < 5 ? 'продавці' : 'продавців'); r.appendChild(tt);
+    r.addEventListener('click', () => onPick([a, b]));
+    if (c / mx > 0.12 || bw > 26) add('text', { x: L + i * bw + bw / 2, y: Y(c) - 4, 'text-anchor': 'middle' }, String(c));
   });
-  const l1 = el('div', 'lab', fmt(Math.min.apply(null, list.map(s => s.p)))); l1.style.left = '0'; wrap.appendChild(l1);
-  const l2 = el('div', 'lab', fmt(Math.max.apply(null, list.map(s => s.p)))); l2.style.right = '0'; wrap.appendChild(l2);
-  return wrap;
+  const vline = (p, color, label, dash, y) => {
+    const x = X(p); add('line', { x1: x, x2: x, y1: y + 4, y2: Hh - B, stroke: color, 'stroke-width': 2, 'stroke-dasharray': dash || '' });
+    const anchor = x > W - 200 ? 'end' : x < 200 ? 'start' : 'middle';
+    const tx = add('text', { x: x, y: y, 'text-anchor': anchor }, label);
+    tx.style.fill = color; tx.style.fontWeight = '600';
+  };
+  const same = med && Math.abs(X(med) - X(P.rrp)) < 60;
+  if (med && !same) vline(med, '#7d8597', 'медіана ' + fmt(med), '4 3', 30);
+  vline(P.rrp, '#2f5bd3', same ? (Math.abs(med - P.rrp) < 1 ? 'РРЦ = медіана ' + fmt(P.rrp) : 'РРЦ ' + fmt(P.rrp) + ' · медіана ' + fmt(med)) : 'РРЦ ' + fmt(P.rrp), '', 14);
+  add('text', { x: L, y: Hh - 8, 'text-anchor': 'start' }, fmt(lo));
+  add('text', { x: W - R, y: Hh - 8, 'text-anchor': 'end' }, fmt(hi));
+  const wrap = el('div'); wrap.appendChild(svg); return wrap;
+}
+
+// Зміни за тиждень (з 10.12.2026): нові продавці (за датою «вперше знайдено») і зміни цін (журнал «Ціни ринку — зміни»)
+function changes(P, box) {
+  const day = d => { const m = /^(\d\d)\.(\d\d)\.(\d{4})/.exec(d || ''); return m ? +new Date(+m[3], m[2] - 1, +m[1]) : 0; };
+  const wk = Date.now() - 7 * 864e5;
+  const live = P.sellers.filter(s => s.d !== SUPPLIER_DOM && s.st !== UNV && s.st !== 'немає в наявності');
+  const fresh = live.filter(s => day(s.first) >= wk);
+  const by = {};
+  (P.changes || []).filter(c => c.ev === 'ціна' && c.t >= wk).sort((a, b) => a.t - b.t).forEach(c => {
+    const k = c.u + '|' + c.s;
+    if (!by[k]) by[k] = Object.assign({}, c); else by[k].now = c.now;
+  });
+  const ch = Object.keys(by).map(k => by[k]).filter(c => c.was && c.now && Math.abs(c.now - c.was) >= 1);
+  const dn = ch.filter(c => c.now < c.was).sort((a, b) => (a.now - a.was) / a.was - (b.now - b.was) / b.was);
+  const up = ch.filter(c => c.now > c.was).sort((a, b) => (b.now - b.was) / b.was - (a.now - a.was) / a.was);
+  const cross = P.rrp ? dn.filter(c => c.was >= P.rrp * 0.99 && c.now < P.rrp * 0.99) : [];
+  box.appendChild(el('h3', '', 'Зміни за тиждень'));
+  if (!fresh.length && !ch.length) { box.appendChild(el('div', 'sub', 'За останні 7 днів ціни продавців не змінювались і нових продавців не з’явилось.')); return; }
+  const row = el('div', 'chg');
+  const chip = (cls, n, t) => { const c = el('span', 'chip ' + cls); c.appendChild(el('b', '', String(n))); c.appendChild(document.createTextNode(' ' + t)); row.appendChild(c); };
+  if (dn.length) chip('dn', dn.length, 'знизили ціну');
+  if (cross.length) chip('dn', cross.length, 'опустились нижче РРЦ');
+  if (up.length) chip('up', up.length, 'підняли ціну');
+  if (fresh.length) chip('nw', fresh.length, 'нових у моніторингу');
+  box.appendChild(row);
+  const det = el('details', 'chl'); det.appendChild(el('summary', '', 'Хто саме'));
+  const line = (name, u, was, now, extra) => {
+    const l = el('div', 'ln'); const a = el('a', '', name); a.href = u; a.target = '_blank'; a.rel = 'noopener'; l.appendChild(a);
+    if (extra) l.appendChild(el('span', 'sub', extra));
+    const w = el('span', 'w');
+    if (was) { w.appendChild(el('s', '', fmt(was))); w.appendChild(document.createTextNode(' → ')); }
+    const nb = el('b', '', fmt(now)); if (P.rrp && now < P.rrp * 0.99) nb.style.color = 'var(--red)'; w.appendChild(nb);
+    if (was) { const d = Math.round((now - was) / was * 1000) / 10; const sp = el('span', '', ' ' + pct(d)); sp.style.color = d < 0 ? 'var(--red)' : 'var(--green)'; w.appendChild(sp); }
+    l.appendChild(w); det.appendChild(l);
+  };
+  dn.concat(up).forEach(c => line(c.s || c.d, c.u, c.was, c.now, c.s ? c.d : ''));
+  fresh.sort((a, b) => a.p - b.p).forEach(s => line(s.s || s.d, s.u, 0, s.p, 'новий у моніторингу · з ' + (s.first || '').slice(0, 5)));
+  box.appendChild(det);
+  if (!(P.changes || []).length) box.appendChild(el('div', 'sub', 'Зміни цін окремих продавців з’являться після наступних перевірок (журнал ведеться з 10.12.2026).'));
 }
 
 // Лінії: РРЦ, медіана, мінімум
 function histChart(P) {
-  const H = P.hist, W = 1000, Hh = 220, L = 70, R = 10, T = 10, B = 28;
+  const H = P.hist, W = 1000, Hh = 240, L = 70, R = 10, T = 26, B = 28;
+  // з 10.12.2026: медіани аналогів на тому ж графіку (за тими самими датами)
+  const ACOL = ['#8e44ad', '#16a085', '#d35400', '#b7950b'];
+  const an = (P.analogs || []).filter(A => A.hist && A.hist.length >= 2).slice(0, 4).map((A, k) => {
+    const m = {}; A.hist.forEach(h => { if (h.med) m[h.d] = h.med; });
+    return { title: A.title.replace(/\s*\(.*\)\s*$/, ''), color: ACOL[k], v: H.map(h => m[h.d] || 0) };
+  }).filter(a => a.v.filter(Boolean).length >= 2);
   const vals = []; H.forEach(h => { [h.rrp, h.med, h.min].forEach(v => { if (v) vals.push(v); }); });
+  an.forEach(a => a.v.forEach(v => { if (v) vals.push(v); }));
   let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
   const pad = (hi - lo) * 0.1 || hi * 0.05; lo -= pad; hi += pad;
   const X = i => L + (H.length === 1 ? 0 : i / (H.length - 1) * (W - L - R));
@@ -555,11 +698,32 @@ function histChart(P) {
     if (pts.length > 1) add('polyline', { points: pts.join(' '), fill: 'none', stroke: color, 'stroke-width': 2.5, 'stroke-dasharray': dash || '' });
     H.forEach((h, i) => { if (h[key]) { const c = add('circle', { cx: X(i), cy: Y(h[key]), r: 3.5, fill: color }); const t = document.createElementNS(ns, 'title'); t.textContent = h.d + ': ' + fmt(h[key]); c.appendChild(t); } });
   };
+  // відмітки зміни РРЦ
+  // (лише стійкі зміни: якщо за день-два РРЦ повернулась — це збій даних, не зміна; підпис — якщо не налазить на попередній)
+  let lastR = -1e9;
+  H.forEach((h, i) => {
+    if (!i || !h.rrp || !H[i - 1].rrp || Math.abs(h.rrp - H[i - 1].rrp) < 1) return;
+    if (H[i + 1] && H[i + 1].rrp && Math.abs(H[i + 1].rrp - H[i - 1].rrp) < 1) return;
+    if (H[i - 2] && H[i - 2].rrp && Math.abs(h.rrp - H[i - 2].rrp) < 1 && Math.abs(H[i - 1].rrp - h.rrp) >= 1 && H[i - 1].rrp !== H[i - 2].rrp) return;
+    const x = X(i), dn = h.rrp < H[i - 1].rrp;
+    add('line', { x1: x, x2: x, y1: T - 4, y2: Hh - B, stroke: '#9fb3ea', 'stroke-dasharray': '3 3' });
+    const endA = x > W - 150, l0 = endA ? x - 150 : x + 4;
+    if (l0 < lastR + 8) return;
+    lastR = l0 + 150;
+    const tx = add('text', { x: endA ? x - 4 : x + 4, y: T - 10, 'text-anchor': endA ? 'end' : 'start' },
+      'РРЦ ' + (dn ? '↓ ' : '↑ ') + Math.round(h.rrp).toLocaleString('uk-UA') + ' (' + h.d + ')');
+    tx.style.fill = '#2f5bd3'; tx.style.fontSize = '11px';
+  });
+  an.forEach(a => {
+    const pts = a.v.map((v, i) => v ? X(i) + ',' + Y(v) : null).filter(Boolean);
+    add('polyline', { points: pts.join(' '), fill: 'none', stroke: a.color, 'stroke-width': 2, 'stroke-dasharray': '2 4', 'stroke-linecap': 'round' });
+    a.v.forEach((v, i) => { if (v) { const c = add('circle', { cx: X(i), cy: Y(v), r: 3, fill: a.color }); const t = document.createElementNS(ns, 'title'); t.textContent = a.title + ', ' + H[i].d + ': ' + fmt(v); c.appendChild(t); } });
+  });
   line('rrp', '#2f5bd3', '6 4'); line('med', '#7d8597'); line('min', '#c8372d');
   const box = el('div');
   box.appendChild(svg);
   const lg = el('div', 'legend');
-  [['#2f5bd3', 'РРЦ'], ['#7d8597', 'медіана ринку'], ['#c8372d', 'найнижча ціна']].forEach(x => { const s = el('span'); const i = el('i'); i.style.background = x[0]; s.appendChild(i); s.appendChild(document.createTextNode(x[1])); lg.appendChild(s); });
+  [['#2f5bd3', 'РРЦ'], ['#7d8597', 'медіана ринку'], ['#c8372d', 'найнижча ціна']].concat(an.map(a => [a.color, 'медіана аналога: ' + a.title])).forEach(x => { const s = el('span'); const i = el('i'); i.style.background = x[0]; s.appendChild(i); s.appendChild(document.createTextNode(x[1])); lg.appendChild(s); });
   box.appendChild(lg);
   return box;
 }
