@@ -1,0 +1,731 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Ціни ринку</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--mute:#6b7383;--line:#e4e7ec;--red:#c8372d;--red-bg:#fdeceb;--green:#1f8a4c;--green-bg:#e7f5ec;--accent:#2f5bd3;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:20px;margin:0 0 2px}h3{font-size:15px;margin:22px 0 10px}
+.sub{color:var(--mute);font-size:14px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:16px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:24px;line-height:1.2}.kpi span{color:var(--mute);font-size:13px}
+.kpi.red b{color:var(--red)}.kpi.green b{color:var(--green)}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14px}
+.verdict.ok{background:var(--green-bg)}.verdict.bad{background:var(--red-bg)}.verdict.mid{background:#fdf5d6}
+.strip{position:relative;height:74px;margin:8px 6px 0}
+.strip .axis{position:absolute;left:0;right:0;top:34px;height:2px;background:var(--line)}
+.strip .dot{position:absolute;top:28px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15);cursor:pointer}
+.strip .dot.below{background:var(--red)}.strip .dot.ok{background:#7d8597}
+.strip .rrp{position:absolute;top:10px;bottom:16px;width:2px;background:var(--accent)}
+.strip .rrp span{position:absolute;top:-12px;left:6px;font-size:12px;color:var(--accent);white-space:nowrap;font-weight:600}
+.strip .lab{position:absolute;bottom:0;font-size:12px;color:var(--mute)}
+svg text{font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--mute)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:4px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px}
+label.cb{font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th{color:var(--mute);font-weight:500;background:#fafbfc}td.num{text-align:right}td.neg{color:var(--red);font-weight:600;text-align:right}td.pos{color:var(--green);text-align:right}
+tr.sup td{background:#eef2fc}
+td.rj{width:1%;white-space:nowrap}.xb{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 7px;cursor:pointer;color:#888}
+.xb:hover{color:#c0392b;border-color:#c0392b}
+.tip{position:relative}.tip:not(.on):hover::after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 6px);background:#333;color:#fff;font-size:12px;white-space:nowrap;padding:5px 8px;border-radius:6px;pointer-events:none;z-index:5}.xb.on{background:#c0392b;color:#fff;border-color:#c0392b}
+details.hid{margin-top:8px;font-size:13px}.hrow{display:flex;gap:8px;align-items:center;padding:4px 0;flex-wrap:wrap}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:8px;z-index:99}tr.flash td{background:#fff3c4}
+td.yes{color:var(--green)}td.no{color:var(--red)}td.unk{color:var(--mute)}tr.unv td{color:var(--mute)}tr.unv td a{color:var(--mute)}
+td.t{white-space:normal;min-width:220px;color:var(--mute);font-size:12px}
+.tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-left:6px}
+a{color:var(--accent)}.empty{color:var(--mute);padding:20px;text-align:center}
+.btn{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.btn:hover{background:#f0f2f5}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tab{font:inherit;font-size:14px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;text-align:left}
+.tab small{display:block;color:var(--mute);font-size:12px}
+.tab.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.primary:hover{background:#2649b0}
+.btn.sm{font-size:12px;padding:5px 10px}.btn.danger{color:var(--red)}.btn:disabled{opacity:.5;cursor:default}
+.tab.off{opacity:.6}
+.mng{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;justify-content:flex-end}.mng .sub{margin-right:auto;font-size:12px}
+.an{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:#fbfcfd}.an.off{opacity:.65}
+.an .anh{display:flex;gap:8px;align-items:center}.an details{margin-top:8px}.an summary{cursor:pointer;color:var(--accent);font-size:13px}
+.an .mng{margin-top:8px}
+.ov{position:fixed;inset:0;background:rgba(20,24,33,.45);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:20}
+.ov.on{display:flex}
+.dlg{background:#fff;border-radius:14px;max-width:640px;width:100%;padding:20px 20px 24px;position:relative}
+.dlg .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--mute)}
+.seg{display:flex;margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-size:14px;padding:9px;border:0;background:#fff;cursor:pointer}.seg button.on{background:var(--accent);color:#fff}
+.fl{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}.hint{font-size:12px;opacity:.85}
+.dlg input,.dlg select,.dlg textarea{width:100%;font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.dlg .row{display:flex;gap:8px}.dlg .row input{flex:1}
+.res{margin-top:6px;max-height:300px;overflow:auto;font-size:13px;color:var(--mute)}
+.ri{display:block;width:100%;text-align:left;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px;margin-top:6px;cursor:pointer;color:var(--ink)}
+.ri:hover{border-color:var(--accent)}.ri b{display:block}.ri span{color:var(--mute)}.ri em{display:block;color:var(--amber);font-style:normal;font-size:12px}
+.picked{margin-top:14px;padding:10px 12px;background:var(--bg);border-radius:8px;font-size:13px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pl{margin-top:8px;border:1px solid var(--line);border-radius:8px;max-height:320px;overflow:auto}
+.pi{display:flex;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;align-items:baseline;flex-wrap:wrap}
+.pi .mk{font-weight:700}.pi.ok .mk{color:var(--green)}.pi.no{color:var(--mute)}.pi.no .mk{color:var(--red)}.pi .t2{flex:1;min-width:200px}.pi em{font-style:normal;font-size:12px;color:var(--red)}
+.msg{margin-top:12px;font-size:14px;color:var(--red)}
+.foot{color:var(--mute);font-size:12px;margin-top:32px}
+.topnav{display:inline-flex;gap:4px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 0 18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.topnav a{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:9px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
+.topnav a:hover{background:var(--bg);color:var(--ink)}.topnav a.on{background:var(--ink);color:#fff}
+.topnav svg{width:16px;height:16px;flex:none}
+@media(max-width:600px){.topnav{display:flex}.topnav a{flex:1;justify-content:center;padding:8px 6px;font-size:13px}}
+.hist{margin:6px 0 0}.hist rect.b{cursor:pointer}.hist rect.b:hover{opacity:.8}
+.rng{display:inline-flex;gap:6px;align-items:center;font-size:13px;background:#eef2fc;color:var(--accent);border-radius:8px;padding:4px 8px}
+.rng button{border:0;background:none;color:var(--accent);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+table.sel td{padding:7px 12px}table.sel tr.row{cursor:pointer}table.sel tr.row:hover td{background:#fafbfc}
+tr.det td{background:#fafbfc;white-space:normal;font-size:12px;color:var(--mute);padding:6px 12px 10px 48px}
+tr.grp td{background:#f4f6fa;cursor:pointer;font-size:13px}tr.grp td b{color:var(--ink)}tr.grp .arr{display:inline-block;width:14px;color:var(--mute)}
+tr.gm td:nth-child(2){padding-left:28px}
+.pill{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;line-height:18px}
+.pill.yes{background:var(--green-bg);color:var(--green)}.pill.no{background:var(--red-bg);color:var(--red)}
+.pill.ask{background:#fdf5d6;color:var(--amber)}.pill.unk{background:#f0f2f5;color:var(--mute)}
+.tag.g{border-color:#d7dbe2;background:#f6f7f9}
+.chg{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff}
+.chip b{font-size:14px}.chip.dn b{color:var(--red)}.chip.up b{color:var(--green)}.chip.nw b{color:var(--accent)}
+.chl{margin-top:8px;font-size:13px}.chl summary{cursor:pointer;color:var(--accent)}
+.chl .ln{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);align-items:baseline;flex-wrap:wrap}
+.chl .ln .w{margin-left:auto;white-space:nowrap}.chl .ln s{color:var(--mute)}
+@media(max-width:600px){table.sel th:nth-child(6),table.sel td.fd{display:none}tr.det td{padding-left:12px}}
+</style></head><body><div class="wrap">
+<nav class="topnav" id="topnav"><a href="/rrc/" data-p="rrc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5v5c0 4.7-3.8 8.3-9 9.5-5.2-1.2-9-4.8-9-9.5v-5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Порушення РРЦ</a><a href="/rynok/" data-p="rynok" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Ціни ринку</a></nav>
+<script>(function(){var k=new URLSearchParams(location.search).get('k');if(!k)return;document.querySelectorAll('#topnav a').forEach(function(a){a.href=a.getAttribute('href')+'?k='+encodeURIComponent(k);});})();</script>
+<div class="head"><div><h1>Ціни ринку</h1>
+<div class="sub" id="sub">Завантаження даних…</div></div>
+<button class="btn primary" id="addBtn" style="display:none">+ Додати товар</button></div>
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+<div class="foot">Ціни збираються автоматично щодня (Пн–Пт) з українських інтернет-магазинів і маркетплейсів, де знайдено товар.
+Кожну сторінку система перевіряє: чи це саме цей товар (інші версії, комплекти й аксесуари відкидаються) і чи ціна вказана в гривнях. На маркетплейсах кожен продавець рахується окремо. Посилання веде на сторінку, з якої взято ціну; ціна актуальна на момент перевірки, тож магазин міг змінити її пізніше.
+Нових продавців шукаємо раз на тиждень і одразу після додавання товару; ціни вже знайдених оновлюємо щодня.
+Перевірка автоматична, тому зрідка можливі помилки (наприклад, схожа модель або ціна зі знижкою за певної умови). Якщо помітили неточність — напишіть нам, виправимо й урахуємо в наступних перевірках.</div>
+</div>
+<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true">
+<button class="x" id="dlgX" aria-label="Закрити">×</button>
+<h2>Додати товар для відстеження</h2>
+<div class="sub" id="dlgCount"></div>
+<div class="seg" id="seg"><button data-t="triniti" class="on">Товар TRINITI</button><button data-t="analog">Аналог конкурента</button></div>
+<div id="stT">
+  <label class="fl">Код або назва товару з каталогу TRINITI</label>
+  <input id="q" placeholder="Напр. Venus A або 42-00944" autocomplete="off">
+  <div id="res" class="res"></div>
+</div>
+<div id="stA" style="display:none">
+  <label class="fl">Аналог до товару TRINITI</label>
+  <input id="ofq" placeholder="Код або назва з каталогу TRINITI" autocomplete="off">
+  <div id="ofres" class="res"></div>
+  <label class="fl">Назва товару-аналога (бренд і модель)</label>
+  <div class="row"><input id="an" placeholder="Напр. EcoFlow STREAM Ultra" autocomplete="off"><button class="btn" id="anGo">Далі</button></div>
+</div>
+<div id="rules" style="display:none">
+  <div class="picked" id="picked"></div>
+  <label class="fl">Назва у звіті</label><input id="rTitle" maxlength="90">
+  <label class="fl">Обов'язково в назві товару на сайті <span class="hint">через «;», варіанти через «|»</span></label><input id="rMust">
+  <label class="fl">Відкидати, якщо в назві є <span class="hint">через «;» — аксесуари, комплекти, інші моделі серії</span></label><textarea id="rExcl" rows="3"></textarea>
+  <label class="fl">Ваше ім'я <span class="hint">необов'язково — щоб колеги бачили, хто додав</span></label><input id="who" maxlength="40">
+  <div class="acts"><button class="btn" id="prevBtn">Перевірити пошук</button><button class="btn primary" id="saveBtn">Додати до відстеження</button></div>
+  <div id="prev"></div>
+</div>
+<div id="dlgMsg" class="msg"></div>
+</div></div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbwFwXzC3kOiKnSVoOrKehsx7Pd-xF5gC7zL_Tgz9LF_Iz4ji56jITr-Wx3ofuwUfGgM/exec';
+const K = new URLSearchParams(location.search).get('k') || '';
+const $ = id => document.getElementById(id);
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+const fmt = n => Math.round(n).toLocaleString('uk-UA') + ' ₴';
+const pct = n => (n > 0 ? '+' : '') + String(n).replace('.', ',') + ' %';
+const SUPPLIER_DOM = 'triniti-sb.com.ua';
+const api = (action, params) => fetch(API + '?format=json&action=' + action + '&k=' + encodeURIComponent(K) +
+  Object.keys(params || {}).map(k => '&' + k + '=' + encodeURIComponent(params[k] == null ? '' : params[k])).join('')).then(r => r.json());
+let D = null;
+
+function load(pickCode) {
+  api('market').then(d => {
+    D = d;
+    if (D.error) return $('sub').textContent = D.error === 'forbidden' ? 'Доступ заборонено.' : 'Не вдалося зібрати дані: ' + D.error;
+    // Заголовок: коли перевірено ВСІ активні товари, а не лише останній (з 30.11.2026)
+    const act = []; D.products.forEach(P => { if (P.on) act.push(P); (P.analogs || []).forEach(A => { if (A.on) act.push(A); }); });
+    const tm = c => { const m = /^(\d\d)\.(\d\d)\.(\d{4})(?: (\d\d):(\d\d))?/.exec(c || ''); return m ? +new Date(+m[3], m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)) : 0; };
+    const days = act.map(P => (P.checked || '').slice(0, 10)).filter(Boolean);
+    const newest = days.length ? days.reduce((a, b) => tm(a) >= tm(b) ? a : b) : '';
+    const oldest = days.length ? days.reduce((a, b) => tm(a) <= tm(b) ? a : b) : '';
+    const fresh = act.filter(P => (P.checked || '').slice(0, 10) === newest).length;
+    $('sub').textContent = (D.supplier ? 'Для ' + D.supplier + ' · ' : '') +
+      (!newest ? 'ще не перевірялось' : newest === oldest && fresh === act.length ? 'усі товари перевірено ' + newest
+        : 'перевірено ' + newest + ': ' + fresh + ' з ' + act.length + ' товарів, решта — ' + (oldest === newest ? 'ще не перевірені' : 'від ' + oldest) + ' (перевірка триває)') +
+      ' · відстежується ' + D.count + ' з ' + D.limit;
+    $('addBtn').style.display = '';
+    $('list').textContent = ''; $('tabs').textContent = '';
+    if (!D.products.length) $('list').appendChild(el('div', 'empty', 'Товарів для відстеження ще немає. Натисніть «+ Додати товар».'));
+    // «Уточнюйте у продавця» на Hotline — окремий статус, не «є» (з 23.11.2026; старі рядки теж)
+    const unsure = s => { if (s.a === 'є' && /уточнюйте у продавця/i.test(s.note || '')) s.a = 'уточнити'; };
+    D.products.forEach(P => { P.sellers.forEach(unsure); (P.analogs || []).forEach(A => A.sellers.forEach(unsure)); });
+    D.products.forEach(product);
+    const want = pickCode || new URLSearchParams(location.search).get('p');
+    const boxes = [...document.querySelectorAll('.prod')];
+    const pick = code => {
+      boxes.forEach(b => b.style.display = b.dataset.code === code ? '' : 'none');
+      [...document.querySelectorAll('.tab')].forEach(t => t.classList.toggle('on', t.dataset.code === code));
+      try { const u = new URL(location.href); u.searchParams.set('p', code); history.replaceState(null, '', u); } catch (e) {}
+    };
+    if (D.products.length > 1) D.products.forEach(P => {
+      const t = el('button', 'tab' + (P.on ? '' : ' off')); t.dataset.code = P.code;
+      t.appendChild(document.createTextNode(P.title.replace(/\s*\(.*\)\s*$/, '')));
+      const mk = P.sellers.filter(s => s.d !== SUPPLIER_DOM && s.st !== 'немає в наявності' && s.st !== UNV);
+      t.appendChild(el('small', '', !P.on ? 'на паузі' : mk.length ? 'нижче РРЦ: ' + mk.filter(s => s.st === 'нижче РРЦ').length + ' з ' + mk.length +
+        (P.analogs.length ? ' · аналогів ' + P.analogs.length : '') : 'перевірка триває'));
+      t.onclick = () => pick(P.code);
+      $('tabs').appendChild(t);
+    });
+    if (D.products.length) pick(D.products.some(P => P.code === want) ? want : D.products[0].code);
+  }).catch(() => $('sub').textContent = 'Не вдалося завантажити дані. Спробуйте оновити сторінку.');
+}
+load();
+
+// Ціна лише з Google Покупок (сайт магазину не пускає перевірку) — показуємо сірим, у підсумки не рахуємо
+const UNV = 'ціна не перевірена';
+function stats(P) {
+  const market = P.sellers.filter(s => s.d !== SUPPLIER_DOM && s.st !== UNV);
+  const inStock = market.filter(s => s.st !== 'немає в наявності');
+  const prices = inStock.map(s => s.p).sort((a, b) => a - b);
+  const med = prices.length ? (prices.length % 2 ? prices[(prices.length - 1) / 2] : (prices[prices.length / 2 - 1] + prices[prices.length / 2]) / 2) : 0;
+  return { market, inStock, prices, med };
+}
+function manage(P, box) {
+  const m = el('div', 'mng');
+  if (P.added) m.appendChild(el('span', 'sub', 'Додано ' + P.added));
+  const pb = el('button', 'btn sm', P.on ? 'Пауза' : 'Відновити');
+  pb.onclick = () => { pb.disabled = true; api('mkpause', { code: P.code, on: P.on ? 0 : 1 }).then(r => { if (r.error) { alert(r.error); pb.disabled = false; } else load(P.type === 'analog' ? P.of : P.code); }); };
+  const db = el('button', 'btn sm danger', 'Видалити');
+  db.onclick = () => {
+    if (!confirm('Видалити «' + P.title + '»' + (P.type === 'triniti' && P.analogs && P.analogs.length ? ' разом з аналогами (' + P.analogs.length + ')' : '') + ' з відстеження?')) return;
+    db.disabled = true; api('mkdel', { code: P.code }).then(r => { if (r.error) { alert(r.error); db.disabled = false; } else load(P.type === 'analog' ? P.of : null); });
+  };
+  m.appendChild(pb); m.appendChild(db);
+  box.appendChild(m);
+}
+
+function product(P) {
+  const box = el('div', 'prod'); box.dataset.code = P.code;
+  box.appendChild(el('h2', '', P.title));
+  box.appendChild(el('div', 'sub', 'Код ' + P.code + (P.rrp ? ' · РРЦ ' + fmt(P.rrp) : '') + (P.on ? '' : ' · на паузі') +
+    (P.checked ? ' · ціни перевірено ' + P.checked.slice(0, 16) : '')));
+  const { market, inStock, prices, med } = stats(P);
+  const below = inStock.filter(s => s.st === 'нижче РРЦ');
+  if (!P.sellers.length) {
+    box.appendChild(el('div', 'verdict mid', P.checked ? 'Під час останньої перевірки продавців не знайдено. Спробуйте уточнити правила пошуку або додати товар заново.' :
+      'Товар додано. Перша перевірка (пошук усіх продавців) — протягом години; оновіть сторінку пізніше.'));
+    analogs(P, box); manage(P, box); $('list').appendChild(box); return;
+  }
+
+  const k = el('div', 'kpis');
+  const kpi = (v, l, c) => { const d = el('div', 'kpi' + (c ? ' ' + c : '')); d.appendChild(el('b', '', v)); d.appendChild(el('span', '', l)); k.appendChild(d); };
+  const nYes = market.filter(s => s.a === 'є').length, nNo = market.length - inStock.length, nUnk = market.length - nYes - nNo;
+  const nUnv = P.sellers.filter(s => s.st === UNV).length;
+  kpi(String(inStock.length), 'продавців · у наявності ' + nYes + (nUnk ? ', уточнити або не вказано ' + nUnk : '') + (nNo ? ' (+' + nNo + ' немає в наявності)' : '') +
+      (nUnv ? ' · ще ' + nUnv + ' з неперевіреною ціною (не враховано)' : ''));
+  if (prices.length) {
+    const ch = inStock.filter(s => s.p === prices[0])[0];
+    kpi(fmt(prices[0]), 'найнижча ціна · ' + (ch.s ? ch.s + ' на ' : '') + ch.d, prices[0] < P.rrp ? 'red' : '');
+    kpi(fmt(med), 'медіана ринку');
+    kpi(String(below.length), 'продають нижче РРЦ', below.length ? 'red' : 'green');
+  }
+  box.appendChild(k);
+
+  if (prices.length && P.rrp) {
+    const pos = prices.filter(p => p < P.rrp - 0.5).length;
+    const dm = Math.round((P.rrp - med) / med * 1000) / 10;
+    const v = el('div', 'verdict ' + (below.length === 0 ? 'ok' : below.length / prices.length > 0.3 ? 'bad' : 'mid'));
+    v.textContent = below.length === 0
+      ? 'РРЦ у ринку: ніхто з ' + prices.length + ' продавців не продає дешевше за РРЦ.'
+      : 'Дешевше за РРЦ продають ' + below.length + ' з ' + prices.length + ' продавців. ' +
+        'РРЦ ' + (Math.abs(dm) < 1 ? 'дорівнює медіані ринку' : (dm > 0 ? 'вища за медіану ринку на ' : 'нижча за медіану ринку на ') + String(Math.abs(dm)).replace('.', ',') + ' %') +
+        '; найнижча ціна — на ' + String(Math.round((P.rrp - prices[0]) / P.rrp * 1000) / 10).replace('.', ',') + ' % нижче РРЦ.';
+    box.appendChild(v);
+  }
+  changes(P, box);
+  if (prices.length >= 3 && P.rrp) {
+    box.appendChild(el('h3', '', 'Розподіл цін продавців'));
+    box.appendChild(histo(P, inStock.filter(s => s.d !== SUPPLIER_DOM), r => setRange(r)));
+    box.appendChild(el('div', 'sub', 'Кожен стовпчик — скільки продавців у цьому ціновому діапазоні; червоні — нижче РРЦ. Натисніть на стовпчик, щоб показати цих продавців у таблиці.'));
+  }
+
+  if (P.hist.length >= 2) {
+    box.appendChild(el('h3', '', 'Як змінювались ціни'));
+    box.appendChild(histChart(P));
+  } else {
+    box.appendChild(el('h3', '', 'Як змінювались ціни'));
+    box.appendChild(el('div', 'sub', 'Графік з\'явиться після кількох днів спостережень.'));
+  }
+
+  const th3 = el('h3', '', 'Усі продавці'); box.appendChild(th3);
+  const f = el('div', 'filters');
+  const lab = (txt, on) => { const l = el('label', 'cb'); const c = el('input'); c.type = 'checkbox'; c.checked = !!on; l.appendChild(c); l.appendChild(document.createTextNode(txt)); f.appendChild(l); return c; };
+  const cBelow = lab('лише нижче РРЦ'), cStock = lab('лише з наявністю «є»'), cGroup = lab('групувати однакові ціни', true);
+  const rngBox = el('span'); f.appendChild(rngBox);
+  const dl = el('button', 'btn', 'Завантажити в Excel'); f.appendChild(dl);
+  box.appendChild(f);
+  const tw = el('div', 'tw'); box.appendChild(tw);
+  let rng = null;
+  const setRange = r => {
+    rng = r; rngBox.textContent = '';
+    if (r) {
+      const c = el('span', 'rng', fmt(r[0]) + ' – ' + fmt(r[1]));
+      const x = el('button', '', '×'); x.title = 'Показати всіх'; x.onclick = () => setRange(null); c.appendChild(x); rngBox.appendChild(c);
+      th3.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    draw();
+  };
+  const avCell = s => {
+    const av = s.a || (s.st === 'немає в наявності' ? 'немає' : /не читається/.test(s.note) ? 'не перевірено' : 'не вказано');
+    const td = el('td');
+    const m = { 'є': ['yes', 'є'], 'немає': ['no', 'немає'], 'уточнити': ['ask', 'уточнити'], 'не перевірено': ['unk', 'не перевірено'], 'не вказано': ['unk', '—'] }[av] || ['unk', av];
+    const p = el('span', 'pill ' + m[0], m[1]);
+    p.title = av === 'не вказано' ? 'Магазин не показує наявність на сторінці товару' : av === 'уточнити' ? 'На Hotline: «уточнюйте у продавця»' :
+      av === 'не перевірено' ? 'Сайт магазину не пускає автоматичну перевірку' : '';
+    td.appendChild(p); return td;
+  };
+  const draw = () => {
+    const rows = P.sellers.filter(s => (!cBelow.checked || s.st === 'нижче РРЦ') && (!cStock.checked || s.a === 'є') &&
+      (!rng || (s.p >= rng[0] && s.p < rng[1] && s.d !== SUPPLIER_DOM && s.st !== UNV)));
+    tw.textContent = '';
+    if (!rows.length) { tw.appendChild(el('div', 'empty', 'Немає продавців за цим фільтром.')); return; }
+    const t = el('table', 'sel'), h = el('tr');
+    ['#', 'Магазин', 'Ціна', 'До РРЦ', 'Наявність', 'Вперше', ''].forEach((x, i) => { const c = el('th', i === 5 ? 'fd' : '', x); h.appendChild(c); });
+    t.appendChild(h);
+    let n = 0;
+    const addRow = (s, grp) => {
+      const r = el('tr', 'row'); r.id = 'r' + P.code + '_' + P.sellers.indexOf(s);
+      if (s.d === SUPPLIER_DOM) r.classList.add('sup');
+      if (s.st === UNV) r.classList.add('unv');
+      if (grp) { r.classList.add('gm'); r.dataset.g = grp; r.style.display = 'none'; }
+      r.appendChild(el('td', 'num', String(++n)));
+      const td = el('td'); const a = el('a', '', s.s ? s.s : s.d); a.href = s.u; a.target = '_blank'; a.rel = 'noopener'; td.appendChild(a);
+      if (s.s) td.appendChild(el('span', 'tag', s.d));
+      if (s.d === SUPPLIER_DOM) td.appendChild(el('span', 'tag', 'постачальник'));
+      if (s.st === UNV) { const g = el('span', 'tag g', 'ціна з Google'); g.title = 'Сайт магазину не пускає перевірку — ціна з Google Покупок, може бути застарілою. У підсумки не враховано.'; td.appendChild(g); }
+      r.appendChild(td);
+      r.appendChild(el('td', 'num', fmt(s.p)));
+      r.appendChild(el('td', s.diff == null || s.st === UNV ? 'num' : s.diff <= -1 ? 'neg' : s.diff >= 1 ? 'pos' : 'num', s.diff == null ? '' : pct(s.diff)));
+      r.appendChild(avCell(s));
+      r.appendChild(el('td', 'fd', (s.first || '').slice(0, 5)));
+      r.appendChild(rejCell(P, s));
+      const det = el('tr', 'det'); det.style.display = 'none';
+      const dt = el('td'); dt.colSpan = 7;
+      dt.textContent = 'Назва на сторінці: ' + (s.t || '—') + (s.note ? ' · ' + s.note : '') + (s.src ? ' · джерело: ' + s.src : '') + (s.first ? ' · вперше знайдено ' + s.first : '');
+      det.appendChild(dt);
+      if (grp) det.dataset.g = grp;
+      r.onclick = e => { if (e.target.closest('a,button')) return; det.style.display = det.style.display === 'none' ? '' : 'none'; };
+      t.appendChild(r); t.appendChild(det);
+    };
+    let i = 0, gi = 0;
+    while (i < rows.length) {
+      let j = i;
+      while (j + 1 < rows.length && Math.round(rows[j + 1].p) === Math.round(rows[i].p) && rows[j + 1].st !== UNV && rows[i].st !== UNV) j++;
+      const g = rows.slice(i, j + 1);
+      if (cGroup.checked && g.length >= 3) {
+        const id = P.code + '_g' + (gi++);
+        const gr = el('tr', 'grp'), c = el('td'); c.colSpan = 7;
+        const arr = el('span', 'arr', '▸'); c.appendChild(arr);
+        const s0 = g[0];
+        c.appendChild(el('b', '', g.length + ' продавців × ' + fmt(s0.p)));
+        if (s0.diff != null) { const d = el('span', s0.diff <= -1 ? '' : '', ' (' + pct(s0.diff) + ')'); if (s0.diff <= -1) d.style.color = 'var(--red)'; c.appendChild(d); }
+        c.appendChild(el('span', 'sub', ' · однакова ціна до гривні — ймовірно, спільне джерело (дропшипінг або один постачальник): ' +
+          g.slice(0, 4).map(x => x.s || x.d).join(', ') + (g.length > 4 ? '…' : '')));
+        gr.appendChild(c);
+        gr.onclick = () => { const open = arr.textContent === '▸'; arr.textContent = open ? '▾' : '▸';
+          t.querySelectorAll('tr.gm[data-g="' + id + '"]').forEach(x => x.style.display = open ? '' : 'none');
+          if (!open) t.querySelectorAll('tr.det[data-g="' + id + '"]').forEach(x => x.style.display = 'none'); };
+        t.appendChild(gr);
+        g.forEach(s => addRow(s, id));
+      } else g.forEach(s => addRow(s));
+      i = j + 1;
+    }
+    tw.appendChild(t);
+  };
+  cBelow.onchange = draw; cStock.onchange = draw; cGroup.onchange = draw; draw();
+  dl.onclick = () => xls([['Магазин', 'Продавець', 'Ціна', 'РРЦ', 'Різниця %', 'Наявність', 'Вперше знайдено', 'Посилання']]
+    .concat(P.sellers.map(s => [s.d, s.s, s.p, P.rrp, s.diff == null ? '' : s.diff, s.a, s.first, s.u])), 'Ціни ринку ' + P.code);
+  box.appendChild(el('div', 'sub', 'Натисніть на рядок, щоб побачити назву товару на сторінці магазину. Наявність — як її вказує магазин: «—» — магазин не показує наявність; «уточнити» — на Hotline магазин пише «уточнюйте у продавця». Сірий рядок з позначкою «ціна з Google» — сайт магазину не пускає автоматичну перевірку, ціна з Google Покупок може бути застарілою; такі ціни не входять у мінімум, медіану й порушення РРЦ. Однакові ціни трьох і більше продавців згорнуто в один рядок — натисніть, щоб розгорнути.'));
+  if (P.pages) box.appendChild(el('div', 'sub', 'Перевірено сторінок: ' + P.pages + ', з них відкинуто як інший товар або список товарів: ' + P.rejected + '.'));
+  hiddenList(P, box);
+  analogs(P, box);
+  manage(P, box);
+  $('list').appendChild(box);
+}
+
+// «Не той товар»: прибрати позицію зі звіту — вона більше не перевіряється (з 20.11.2026)
+function rejCell(P, s) {
+  const td = el('td', 'rj');
+  if (s.d === SUPPLIER_DOM) return td;
+  const b = el('button', 'xb tip', '✕'); b.setAttribute('aria-label', 'Не той товар'); b.dataset.tip = 'Не той товар — прибрати';
+  let armed = false, tmr = null;
+  b.onclick = () => {
+    if (!armed) { armed = true; b.textContent = 'Не той товар — прибрати?'; b.classList.add('on'); tmr = setTimeout(() => { armed = false; b.textContent = '✕'; b.classList.remove('on'); }, 4000); return; }
+    clearTimeout(tmr); b.disabled = true; b.textContent = '…';
+    api('mkreject', { code: P.code, url: s.u, dom: s.d, seller: s.s || '' }).then(r => {
+      if (r.error) { b.disabled = false; b.textContent = '✕'; b.classList.remove('on'); armed = false; return alertMsg(r.error); }
+      load(P.of || P.code);
+    }).catch(() => { b.disabled = false; b.textContent = '✕'; armed = false; });
+  };
+  td.appendChild(b);
+  return td;
+}
+function alertMsg(t) { const d = el('div', 'toast', t); document.body.appendChild(d); setTimeout(() => d.remove(), 4000); }
+function hiddenList(P, box) {
+  if (!P.hidden || !P.hidden.length) return;
+  const det = el('details', 'hid'); det.appendChild(el('summary', '', 'Приховано вручну як «не той товар»: ' + P.hidden.length));
+  P.hidden.forEach(x => {
+    const row = el('div', 'hrow');
+    const a = el('a', '', x.s ? x.s + ' · ' + x.d : x.d); a.href = x.u; a.target = '_blank'; a.rel = 'noopener'; row.appendChild(a);
+    row.appendChild(el('span', 'tag', x.at + (x.who ? ' · ' + x.who : '')));
+    const b = el('button', 'xb', 'Повернути');
+    b.onclick = () => { b.disabled = true; api('mkunreject', { code: P.code, url: x.u }).then(() => load(P.of || P.code)); };
+    row.appendChild(b); det.appendChild(row);
+  });
+  det.appendChild(el('div', 'sub', 'Повернута позиція знову з’явиться після наступної перевірки.'));
+  box.appendChild(det);
+}
+
+// Аналоги конкурентів: ціни ринку на аналог поряд з РРЦ і медіаною товару TRINITI
+function analogs(P, box) {
+  const h = el('h3', '', 'Аналоги конкурентів'); box.appendChild(h);
+  const own = stats(P);
+  if (!P.analogs.length) box.appendChild(el('div', 'sub', 'Аналогів ще немає. Додайте товар конкурента, щоб порівнювати з ним ціни.'));
+  P.analogs.forEach(A => {
+    const c = el('div', 'an' + (A.on ? '' : ' off'));
+    const st = stats(A);
+    const top = el('div', 'anh');
+    top.appendChild(el('b', '', A.title));
+    if (!A.on) top.appendChild(el('span', 'tag', 'на паузі'));
+    c.appendChild(top);
+    if (!st.prices.length) {
+      c.appendChild(el('div', 'sub', A.checked ? 'Продавців не знайдено.' : 'Перша перевірка — протягом години.'));
+    } else {
+      const ref = P.rrp || own.med;
+      const d = ref ? Math.round((st.med - ref) / ref * 1000) / 10 : null;
+      c.appendChild(el('div', 'sub', 'Продавців ' + st.inStock.length + ' · найнижча ' + fmt(st.prices[0]) + ' · медіана ' + fmt(st.med) +
+        (d == null ? '' : ' · медіана аналога ' + (Math.abs(d) < 1 ? '≈ РРЦ' : (d < 0 ? 'дешевша за' : 'дорожча за') + ' РРЦ ' + P.title.replace(/\s*\(.*\)\s*$/, '') + ' на ' + String(Math.abs(d)).replace('.', ',') + ' %'))));
+      const det = el('details'); det.appendChild(el('summary', '', 'Усі продавці аналога (' + A.sellers.length + ')'));
+      const t = el('table'), hr = el('tr');
+      ['#', 'Магазин', 'Ціна', 'Наявність', 'Назва на сторінці', ''].forEach(x => hr.appendChild(el('th', '', x))); t.appendChild(hr);
+      A.sellers.forEach((s, i) => {
+        const r = el('tr'); if (s.st === UNV) { r.className = 'unv'; r.title = 'Ціна з Google Покупок, не перевірена — у підсумки не враховано'; }
+        r.appendChild(el('td', 'num', String(i + 1)));
+        const td = el('td'); const a = el('a', '', s.s || s.d); a.href = s.u; a.target = '_blank'; a.rel = 'noopener'; td.appendChild(a); if (s.s) td.appendChild(el('span', 'tag', s.d)); r.appendChild(td);
+        r.appendChild(el('td', 'num', fmt(s.p) + (s.st === UNV ? ' ?' : '')));
+        const av = s.a || (s.st === 'немає в наявності' ? 'немає' : /не читається/.test(s.note) ? 'не перевірено' : 'не вказано');
+        r.appendChild(el('td', av === 'є' ? 'yes' : av === 'немає' ? 'no' : 'unk', av === 'уточнити' ? 'уточнити наявність' : av));
+        r.appendChild(el('td', 't', s.t));
+        r.appendChild(rejCell(A, s));
+        t.appendChild(r);
+      });
+      const tw = el('div', 'tw'); tw.appendChild(t); det.appendChild(tw); hiddenList(A, det); c.appendChild(det);
+    }
+    manage(A, c);
+    box.appendChild(c);
+  });
+  const ab = el('button', 'btn', '+ Додати аналог'); ab.style.marginTop = '10px';
+  ab.onclick = () => openDlg('analog', P.code);
+  box.appendChild(ab);
+}
+
+// ---------- Форма «Додати товар» ----------
+let mode = 'triniti', chosen = null, previewed = false;
+function setMode(t) {
+  mode = t;
+  [...$('seg').children].forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('stT').style.display = t === 'triniti' ? '' : 'none';
+  $('stA').style.display = t === 'analog' ? '' : 'none';
+  $('rules').style.display = 'none'; $('prev').textContent = ''; $('dlgMsg').textContent = ''; chosen = null;
+}
+function openDlg(t, of) {
+  if (!D) return;
+  $('dlgCount').textContent = 'Відстежується ' + D.count + ' з ' + D.limit + ' товарів (разом з аналогами).';
+  setMode(t || 'triniti');
+  ofCode = ''; ofLabel = ''; $('ofq').value = '';
+  const P0 = of && D.products.find(P => P.code === of);
+  if (P0) setOf(P0.code, P0.title, false); else ofList(null);
+  $('q').value = ''; $('res').textContent = ''; $('an').value = '';
+  $('ov').classList.add('on');
+  setTimeout(() => (t === 'analog' ? $('an') : $('q')).focus(), 50);
+}
+$('addBtn').onclick = () => openDlg('triniti');
+$('dlgX').onclick = () => $('ov').classList.remove('on');
+$('ov').onclick = e => { if (e.target === $('ov')) $('ov').classList.remove('on'); };
+[...$('seg').children].forEach(b => b.onclick = () => setMode(b.dataset.t));
+
+let qTimer = null, qSeq = 0;
+$('q').oninput = () => {
+  clearTimeout(qTimer);
+  const v = $('q').value.trim();
+  if (v.length < 2) { $('res').textContent = ''; return; }
+  qTimer = setTimeout(() => {
+    const my = ++qSeq;
+    $('res').textContent = 'Шукаю в каталозі…';
+    api('feedsearch', { q: v }).then(r => {
+      if (my !== qSeq) return;
+      $('res').textContent = '';
+      if (r.error) return $('res').textContent = 'Помилка: ' + r.error;
+      if (!r.items.length) return $('res').textContent = 'Нічого не знайдено в каталозі TRINITI.';
+      const tracked = {}; D.products.forEach(P => tracked[P.code] = 1);
+      r.items.forEach(it => {
+        const b = el('button', 'ri');
+        b.appendChild(el('b', '', it.c + ' · ' + fmt(it.p)));
+        b.appendChild(el('span', '', it.n));
+        if (tracked[it.c]) { b.disabled = true; b.appendChild(el('em', '', 'уже відстежується')); }
+        else if (!it.a) b.appendChild(el('em', '', 'немає в наявності в TRINITI'));
+        b.onclick = () => pickRules({ type: 'triniti', code: it.c }, it.c + ' · ' + it.n + ' · РРЦ ' + fmt(it.p));
+        $('res').appendChild(b);
+      });
+    }).catch(() => { if (my === qSeq) $('res').textContent = 'Не вдалося виконати пошук.'; });
+  }, 350);
+};
+// «Аналог до» — будь-який товар з фіду TRINITI; якщо він ще не відстежується, додасться разом з аналогом
+let ofCode = '', ofLabel = '', ofNew = false, oTimer = null, oSeq = 0;
+function setOf(code, label, isNew) {
+  ofCode = code; ofLabel = label; ofNew = isNew;
+  $('ofq').value = label;
+  $('ofres').textContent = isNew ? 'Цей товар TRINITI ще не відстежується — його буде додано разом з аналогом (2 місця з ' + D.limit + ').' : '';
+}
+function ofList(items) {
+  const box = $('ofres'); box.textContent = '';
+  const tracked = {}; D.products.forEach(P => tracked[P.code] = P.title);
+  const list = items ? items.map(it => ({ c: it.c, n: it.n, p: it.p, t: !!tracked[it.c] }))
+                     : D.products.map(P => ({ c: P.code, n: P.title, p: P.rrp, t: true }));
+  if (!list.length) return box.textContent = items ? 'Нічого не знайдено в каталозі TRINITI.' : '';
+  if (!items) box.appendChild(el('div', 'sub', 'Уже відстежуються (або знайдіть будь-який інший товар у каталозі):'));
+  list.forEach(it => {
+    const b = el('button', 'ri');
+    b.appendChild(el('b', '', it.c + (it.p ? ' · ' + fmt(it.p) : '')));
+    b.appendChild(el('span', '', it.n));
+    if (!it.t) b.appendChild(el('em', '', 'ще не відстежується — додасться разом з аналогом'));
+    b.onclick = () => setOf(it.c, it.t ? (tracked[it.c] || it.n) : it.n, !it.t);
+    box.appendChild(b);
+  });
+}
+$('ofq').oninput = () => {
+  clearTimeout(oTimer); ofCode = '';
+  const v = $('ofq').value.trim();
+  if (v.length < 2) return ofList(null);
+  oTimer = setTimeout(() => {
+    const my = ++oSeq;
+    $('ofres').textContent = 'Шукаю в каталозі…';
+    api('feedsearch', { q: v }).then(r => { if (my === oSeq) { if (r.error) $('ofres').textContent = 'Помилка: ' + r.error; else ofList(r.items); } })
+      .catch(() => { if (my === oSeq) $('ofres').textContent = 'Не вдалося виконати пошук.'; });
+  }, 350);
+};
+$('anGo').onclick = () => {
+  const n = $('an').value.trim();
+  if (!ofCode) return $('dlgMsg').textContent = 'Оберіть товар TRINITI, до якого буде аналог.';
+  if (n.length < 3) return $('dlgMsg').textContent = 'Вкажіть бренд і модель аналога.';
+  pickRules({ type: 'analog', name: n }, 'Аналог до: ' + ofLabel + (ofNew ? ' (товар TRINITI теж буде додано)' : ''));
+};
+$('an').onkeydown = e => { if (e.key === 'Enter') $('anGo').click(); };
+function pickRules(req, label) {
+  $('dlgMsg').textContent = 'Готую правила пошуку…';
+  api('mkrules', req).then(r => {
+    if (r.error) return $('dlgMsg').textContent = r.error;
+    chosen = Object.assign({}, req);
+    $('dlgMsg').textContent = '';
+    $('picked').textContent = label;
+    $('rTitle').value = r.title;
+    $('rMust').value = r.must.join('; ');
+    $('rExcl').value = r.excl.join('; ');
+    $('rules').style.display = '';
+    $('prev').textContent = '';
+    $('prevBtn').disabled = !D.canPreview || D.previewLeft <= 0;
+    $('prevBtn').textContent = 'Перевірити пошук' + (D.canPreview ? ' (лишилось ' + D.previewLeft + ' на сьогодні)' : ' (недоступно)');
+    $('rules').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }).catch(() => $('dlgMsg').textContent = 'Не вдалося підготувати правила.');
+}
+$('prevBtn').onclick = () => {
+  if (!chosen) return;
+  const b = $('prevBtn'); b.disabled = true;
+  $('prev').textContent = 'Шукаю в Google і Google Покупках… (5–10 с)';
+  api('preview', { q: $('rTitle').value, must: $('rMust').value, excl: $('rExcl').value }).then(r => {
+    $('prev').textContent = '';
+    if (r.error) { $('prev').textContent = r.error; b.disabled = false; return; }
+    D.previewLeft = r.left;
+    b.textContent = 'Перевірити ще раз (лишилось ' + r.left + ')'; b.disabled = r.left <= 0;
+    const ok = r.items.filter(x => x.ok).length;
+    $('prev').appendChild(el('div', 'sub', 'Знайдено ' + r.items.length + ' результатів: підходить ' + ok + ', відкинуто ' + (r.items.length - ok) +
+      '. Якщо серед відкинутих є потрібний товар — послабте «Обов’язково»; якщо серед прийнятих зайве — додайте слово у «Відкидати».'));
+    const ul = el('div', 'pl');
+    r.items.forEach(x => {
+      const li = el('div', 'pi ' + (x.ok ? 'ok' : 'no'));
+      li.appendChild(el('span', 'mk', x.ok ? '✓' : '✗'));
+      const tx = el('span', 't2', x.t + (x.price ? ' — ' + x.price : '') + (x.src ? ' · ' + x.src : ''));
+      li.appendChild(tx);
+      if (!x.ok && x.why) li.appendChild(el('em', '', x.why));
+      ul.appendChild(li);
+    });
+    $('prev').appendChild(ul);
+  }).catch(() => { $('prev').textContent = 'Не вдалося виконати перевірку.'; b.disabled = false; });
+};
+$('saveBtn').onclick = () => {
+  if (!chosen) return;
+  const b = $('saveBtn'); b.disabled = true;
+  $('dlgMsg').textContent = 'Додаю…';
+  api('mkadd', Object.assign({}, chosen, { of: ofCode, title: $('rTitle').value, must: $('rMust').value, excl: $('rExcl').value, who: $('who').value }))
+    .then(r => {
+      b.disabled = false;
+      if (r.error) return $('dlgMsg').textContent = r.error;
+      $('dlgMsg').textContent = '';
+      $('ov').classList.remove('on');
+      load(chosen.type === 'analog' ? ofCode : r.code);
+    }).catch(() => { b.disabled = false; $('dlgMsg').textContent = 'Не вдалося додати. Спробуйте ще раз.'; });
+};
+
+// Смуга: кожна точка — продавець, синя лінія — РРЦ
+// Розподіл цін (з 10.12.2026): стовпчики по цінових діапазонах, червоні — нижче РРЦ, лінія РРЦ і медіани
+function histo(P, list, onPick) {
+  const ps = list.filter(s => s.st !== UNV).map(s => s.p).sort((a, b) => a - b);
+  const med = stats(P).med;
+  let lo = Math.min(ps[0], P.rrp), hi = Math.max(ps[ps.length - 1], P.rrp);
+  const raw = (hi - lo) / 18 || hi * 0.01;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(x => x >= raw);
+  lo = Math.floor(lo / step) * step; hi = Math.ceil((hi + 0.01) / step) * step;
+  const nb = Math.max(1, Math.round((hi - lo) / step)), cnt = new Array(nb).fill(0);
+  ps.forEach(p => { cnt[Math.min(nb - 1, Math.floor((p - lo) / step))]++; });
+  const mx = Math.max.apply(null, cnt);
+  const W = 1000, Hh = 170, L = 10, R = 10, T = 22, B = 26, bw = (W - L - R) / nb;
+  const X = p => L + (p - lo) / (hi - lo) * (W - L - R), Y = c => T + (1 - c / mx) * (Hh - T - B);
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); svg.setAttribute('class', 'hist'); svg.style.width = '100%'; svg.style.height = 'auto';
+  const add = (tag, at, txt) => { const e = document.createElementNS(ns, tag); Object.keys(at).forEach(k => e.setAttribute(k, at[k])); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+  add('line', { x1: L, x2: W - R, y1: Hh - B, y2: Hh - B, stroke: '#e4e7ec' });
+  cnt.forEach((c, i) => {
+    if (!c) return;
+    const a = lo + i * step, b = a + step;
+    const r = add('rect', { class: 'b', x: L + i * bw + 1.5, y: Y(c), width: Math.max(1, bw - 3), height: Hh - B - Y(c), rx: 3,
+      fill: b <= P.rrp + 0.5 ? '#c8372d' : a < P.rrp ? '#e08a83' : '#9aa1b0' });
+    const tt = document.createElementNS(ns, 'title'); tt.textContent = fmt(a) + ' – ' + fmt(b) + ': ' + c + ' ' + (c === 1 ? 'продавець' : c < 5 ? 'продавці' : 'продавців'); r.appendChild(tt);
+    r.addEventListener('click', () => onPick([a, b]));
+    if (c / mx > 0.12 || bw > 26) add('text', { x: L + i * bw + bw / 2, y: Y(c) - 4, 'text-anchor': 'middle' }, String(c));
+  });
+  const vline = (p, color, label, dash, up) => {
+    const x = X(p); add('line', { x1: x, x2: x, y1: T - 6, y2: Hh - B, stroke: color, 'stroke-width': 2, 'stroke-dasharray': dash || '' });
+    const anchor = x > W - 160 ? 'end' : 'start';
+    const tx = add('text', { x: x + (anchor === 'end' ? -6 : 6), y: up ? T - 8 : T + 6, 'text-anchor': anchor }, label);
+    tx.style.fill = color; tx.style.fontWeight = '600';
+  };
+  if (med) vline(med, '#7d8597', 'медіана ' + fmt(med), '4 3', false);
+  vline(P.rrp, '#2f5bd3', 'РРЦ ' + fmt(P.rrp), '', true);
+  add('text', { x: L, y: Hh - 8, 'text-anchor': 'start' }, fmt(lo));
+  add('text', { x: W - R, y: Hh - 8, 'text-anchor': 'end' }, fmt(hi));
+  const wrap = el('div'); wrap.appendChild(svg); return wrap;
+}
+
+// Зміни за тиждень (з 10.12.2026): нові продавці (за датою «вперше знайдено») і зміни цін (журнал «Ціни ринку — зміни»)
+function changes(P, box) {
+  const day = d => { const m = /^(\d\d)\.(\d\d)\.(\d{4})/.exec(d || ''); return m ? +new Date(+m[3], m[2] - 1, +m[1]) : 0; };
+  const wk = Date.now() - 7 * 864e5;
+  const live = P.sellers.filter(s => s.d !== SUPPLIER_DOM && s.st !== UNV && s.st !== 'немає в наявності');
+  const fresh = live.filter(s => day(s.first) >= wk);
+  const by = {};
+  (P.changes || []).filter(c => c.ev === 'ціна' && c.t >= wk).sort((a, b) => a.t - b.t).forEach(c => {
+    const k = c.u + '|' + c.s;
+    if (!by[k]) by[k] = Object.assign({}, c); else by[k].now = c.now;
+  });
+  const ch = Object.keys(by).map(k => by[k]).filter(c => c.was && c.now && Math.abs(c.now - c.was) >= 1);
+  const dn = ch.filter(c => c.now < c.was).sort((a, b) => (a.now - a.was) / a.was - (b.now - b.was) / b.was);
+  const up = ch.filter(c => c.now > c.was).sort((a, b) => (b.now - b.was) / b.was - (a.now - a.was) / a.was);
+  const cross = P.rrp ? dn.filter(c => c.was >= P.rrp * 0.99 && c.now < P.rrp * 0.99) : [];
+  box.appendChild(el('h3', '', 'Зміни за тиждень'));
+  if (!fresh.length && !ch.length) { box.appendChild(el('div', 'sub', 'За останні 7 днів ціни продавців не змінювались і нових продавців не з’явилось.')); return; }
+  const row = el('div', 'chg');
+  const chip = (cls, n, t) => { const c = el('span', 'chip ' + cls); c.appendChild(el('b', '', String(n))); c.appendChild(document.createTextNode(' ' + t)); row.appendChild(c); };
+  if (dn.length) chip('dn', dn.length, 'знизили ціну');
+  if (cross.length) chip('dn', cross.length, 'опустились нижче РРЦ');
+  if (up.length) chip('up', up.length, 'підняли ціну');
+  if (fresh.length) chip('nw', fresh.length, 'нових продавців');
+  box.appendChild(row);
+  const det = el('details', 'chl'); det.appendChild(el('summary', '', 'Хто саме'));
+  const line = (name, u, was, now, extra) => {
+    const l = el('div', 'ln'); const a = el('a', '', name); a.href = u; a.target = '_blank'; a.rel = 'noopener'; l.appendChild(a);
+    if (extra) l.appendChild(el('span', 'sub', extra));
+    const w = el('span', 'w');
+    if (was) { w.appendChild(el('s', '', fmt(was))); w.appendChild(document.createTextNode(' → ')); }
+    const nb = el('b', '', fmt(now)); if (P.rrp && now < P.rrp * 0.99) nb.style.color = 'var(--red)'; w.appendChild(nb);
+    if (was) { const d = Math.round((now - was) / was * 1000) / 10; const sp = el('span', '', ' ' + pct(d)); sp.style.color = d < 0 ? 'var(--red)' : 'var(--green)'; w.appendChild(sp); }
+    l.appendChild(w); det.appendChild(l);
+  };
+  dn.concat(up).forEach(c => line(c.s || c.d, c.u, c.was, c.now, c.s ? c.d : ''));
+  fresh.sort((a, b) => a.p - b.p).forEach(s => line(s.s || s.d, s.u, 0, s.p, 'новий · з ' + (s.first || '').slice(0, 5)));
+  box.appendChild(det);
+  if (!(P.changes || []).length) box.appendChild(el('div', 'sub', 'Зміни цін окремих продавців з’являться після наступних перевірок (журнал ведеться з 10.12.2026).'));
+}
+
+// Лінії: РРЦ, медіана, мінімум
+function histChart(P) {
+  const H = P.hist, W = 1000, Hh = 240, L = 70, R = 10, T = 26, B = 28;
+  // з 10.12.2026: медіани аналогів на тому ж графіку (за тими самими датами)
+  const ACOL = ['#8e44ad', '#16a085', '#d35400', '#b7950b'];
+  const an = (P.analogs || []).filter(A => A.hist && A.hist.length >= 2).slice(0, 4).map((A, k) => {
+    const m = {}; A.hist.forEach(h => { if (h.med) m[h.d] = h.med; });
+    return { title: A.title.replace(/\s*\(.*\)\s*$/, ''), color: ACOL[k], v: H.map(h => m[h.d] || 0) };
+  }).filter(a => a.v.filter(Boolean).length >= 2);
+  const vals = []; H.forEach(h => { [h.rrp, h.med, h.min].forEach(v => { if (v) vals.push(v); }); });
+  an.forEach(a => a.v.forEach(v => { if (v) vals.push(v); }));
+  let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  const pad = (hi - lo) * 0.1 || hi * 0.05; lo -= pad; hi += pad;
+  const X = i => L + (H.length === 1 ? 0 : i / (H.length - 1) * (W - L - R));
+  const Y = v => T + (1 - (v - lo) / (hi - lo)) * (Hh - T - B);
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); svg.style.width = '100%'; svg.style.height = 'auto';
+  const add = (tag, at, txt) => { const e = document.createElementNS(ns, tag); Object.keys(at).forEach(k => e.setAttribute(k, at[k])); if (txt) e.textContent = txt; svg.appendChild(e); return e; };
+  for (let g = 0; g <= 3; g++) {
+    const v = lo + (hi - lo) * g / 3, y = Y(v);
+    add('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: '#e4e7ec' });
+    add('text', { x: L - 8, y: y + 4, 'text-anchor': 'end' }, Math.round(v / 100) * 100 >= 1000 ? Math.round(v).toLocaleString('uk-UA') : String(Math.round(v)));
+  }
+  const step = Math.max(1, Math.ceil(H.length / 8));
+  H.forEach((h, i) => { if (i % step === 0 || i === H.length - 1) add('text', { x: X(i), y: Hh - 8, 'text-anchor': 'middle' }, h.d); });
+  const line = (key, color, dash) => {
+    const pts = H.map((h, i) => h[key] ? X(i) + ',' + Y(h[key]) : null).filter(Boolean);
+    if (pts.length > 1) add('polyline', { points: pts.join(' '), fill: 'none', stroke: color, 'stroke-width': 2.5, 'stroke-dasharray': dash || '' });
+    H.forEach((h, i) => { if (h[key]) { const c = add('circle', { cx: X(i), cy: Y(h[key]), r: 3.5, fill: color }); const t = document.createElementNS(ns, 'title'); t.textContent = h.d + ': ' + fmt(h[key]); c.appendChild(t); } });
+  };
+  // відмітки зміни РРЦ
+  let alt = 0;
+  H.forEach((h, i) => {
+    if (!i || !h.rrp || !H[i - 1].rrp || Math.abs(h.rrp - H[i - 1].rrp) < 1) return;
+    const x = X(i), dn = h.rrp < H[i - 1].rrp;
+    add('line', { x1: x, x2: x, y1: T - 4, y2: Hh - B, stroke: '#9fb3ea', 'stroke-dasharray': '3 3' });
+    const tx = add('text', { x: x > W - 180 ? x - 4 : x + 4, y: T - 12 + (alt++ % 2) * 12, 'text-anchor': x > W - 180 ? 'end' : 'start' },
+      'РРЦ ' + (dn ? '↓ ' : '↑ ') + Math.round(h.rrp).toLocaleString('uk-UA'));
+    tx.style.fill = '#2f5bd3'; tx.style.fontSize = '11px';
+  });
+  an.forEach(a => {
+    const pts = a.v.map((v, i) => v ? X(i) + ',' + Y(v) : null).filter(Boolean);
+    add('polyline', { points: pts.join(' '), fill: 'none', stroke: a.color, 'stroke-width': 2, 'stroke-dasharray': '2 4', 'stroke-linecap': 'round' });
+    a.v.forEach((v, i) => { if (v) { const c = add('circle', { cx: X(i), cy: Y(v), r: 3, fill: a.color }); const t = document.createElementNS(ns, 'title'); t.textContent = a.title + ', ' + H[i].d + ': ' + fmt(v); c.appendChild(t); } });
+  });
+  line('rrp', '#2f5bd3', '6 4'); line('med', '#7d8597'); line('min', '#c8372d');
+  const box = el('div');
+  box.appendChild(svg);
+  const lg = el('div', 'legend');
+  [['#2f5bd3', 'РРЦ'], ['#7d8597', 'медіана ринку'], ['#c8372d', 'найнижча ціна']].concat(an.map(a => [a.color, 'медіана аналога: ' + a.title])).forEach(x => { const s = el('span'); const i = el('i'); i.style.background = x[0]; s.appendChild(i); s.appendChild(document.createTextNode(x[1])); lg.appendChild(s); });
+  box.appendChild(lg);
+  return box;
+}
+
+function xls(rows, name) {
+  const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const html = '<html><head><meta charset="utf-8"></head><body><table>' + rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table></body></html>';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + html], { type: 'application/vnd.ms-excel' }));
+  a.download = name + '.xls'; a.click();
+}
+</script>
+</body></html>
