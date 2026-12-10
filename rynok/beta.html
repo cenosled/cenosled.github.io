@@ -81,7 +81,7 @@ a{color:var(--accent)}.empty{color:var(--mute);padding:20px;text-align:center}
 .rng button{border:0;background:none;color:var(--accent);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
 table.sel td{padding:7px 12px}table.sel tr.row{cursor:pointer}table.sel tr.row:hover td{background:#fafbfc}
 tr.det td{background:#fafbfc;white-space:normal;font-size:12px;color:var(--mute);padding:6px 12px 10px 48px}
-tr.grp td{background:#f4f6fa;cursor:pointer;font-size:13px}tr.grp td b{color:var(--ink)}tr.grp .arr{display:inline-block;width:14px;color:var(--mute)}
+tr.grp td{background:#f4f6fa;cursor:pointer;font-size:13px;white-space:normal}tr.grp td b{color:var(--ink)}tr.grp .arr{display:inline-block;width:14px;color:var(--mute)}
 tr.gm td:nth-child(2){padding-left:28px}
 .pill{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;line-height:18px}
 .pill.yes{background:var(--green-bg);color:var(--green)}.pill.no{background:var(--red-bg);color:var(--red)}
@@ -598,7 +598,7 @@ function histo(P, list, onPick) {
   const nb = Math.max(1, Math.round((hi - lo) / step)), cnt = new Array(nb).fill(0);
   ps.forEach(p => { cnt[Math.min(nb - 1, Math.floor((p - lo) / step))]++; });
   const mx = Math.max.apply(null, cnt);
-  const W = 1000, Hh = 170, L = 10, R = 10, T = 22, B = 26, bw = (W - L - R) / nb;
+  const W = 1000, Hh = 190, L = 10, R = 10, T = 42, B = 26, bw = (W - L - R) / nb;
   const X = p => L + (p - lo) / (hi - lo) * (W - L - R), Y = c => T + (1 - c / mx) * (Hh - T - B);
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); svg.setAttribute('class', 'hist'); svg.style.width = '100%'; svg.style.height = 'auto';
@@ -613,14 +613,15 @@ function histo(P, list, onPick) {
     r.addEventListener('click', () => onPick([a, b]));
     if (c / mx > 0.12 || bw > 26) add('text', { x: L + i * bw + bw / 2, y: Y(c) - 4, 'text-anchor': 'middle' }, String(c));
   });
-  const vline = (p, color, label, dash, up) => {
-    const x = X(p); add('line', { x1: x, x2: x, y1: T - 6, y2: Hh - B, stroke: color, 'stroke-width': 2, 'stroke-dasharray': dash || '' });
-    const anchor = x > W - 160 ? 'end' : 'start';
-    const tx = add('text', { x: x + (anchor === 'end' ? -6 : 6), y: up ? T - 8 : T + 6, 'text-anchor': anchor }, label);
+  const vline = (p, color, label, dash, y) => {
+    const x = X(p); add('line', { x1: x, x2: x, y1: y + 4, y2: Hh - B, stroke: color, 'stroke-width': 2, 'stroke-dasharray': dash || '' });
+    const anchor = x > W - 200 ? 'end' : x < 200 ? 'start' : 'middle';
+    const tx = add('text', { x: x, y: y, 'text-anchor': anchor }, label);
     tx.style.fill = color; tx.style.fontWeight = '600';
   };
-  if (med) vline(med, '#7d8597', 'медіана ' + fmt(med), '4 3', false);
-  vline(P.rrp, '#2f5bd3', 'РРЦ ' + fmt(P.rrp), '', true);
+  const same = med && Math.abs(X(med) - X(P.rrp)) < 60;
+  if (med && !same) vline(med, '#7d8597', 'медіана ' + fmt(med), '4 3', 30);
+  vline(P.rrp, '#2f5bd3', same ? (Math.abs(med - P.rrp) < 1 ? 'РРЦ = медіана ' + fmt(P.rrp) : 'РРЦ ' + fmt(P.rrp) + ' · медіана ' + fmt(med)) : 'РРЦ ' + fmt(P.rrp), '', 14);
   add('text', { x: L, y: Hh - 8, 'text-anchor': 'start' }, fmt(lo));
   add('text', { x: W - R, y: Hh - 8, 'text-anchor': 'end' }, fmt(hi));
   const wrap = el('div'); wrap.appendChild(svg); return wrap;
@@ -648,7 +649,7 @@ function changes(P, box) {
   if (dn.length) chip('dn', dn.length, 'знизили ціну');
   if (cross.length) chip('dn', cross.length, 'опустились нижче РРЦ');
   if (up.length) chip('up', up.length, 'підняли ціну');
-  if (fresh.length) chip('nw', fresh.length, 'нових продавців');
+  if (fresh.length) chip('nw', fresh.length, 'нових у моніторингу');
   box.appendChild(row);
   const det = el('details', 'chl'); det.appendChild(el('summary', '', 'Хто саме'));
   const line = (name, u, was, now, extra) => {
@@ -661,7 +662,7 @@ function changes(P, box) {
     l.appendChild(w); det.appendChild(l);
   };
   dn.concat(up).forEach(c => line(c.s || c.d, c.u, c.was, c.now, c.s ? c.d : ''));
-  fresh.sort((a, b) => a.p - b.p).forEach(s => line(s.s || s.d, s.u, 0, s.p, 'новий · з ' + (s.first || '').slice(0, 5)));
+  fresh.sort((a, b) => a.p - b.p).forEach(s => line(s.s || s.d, s.u, 0, s.p, 'новий у моніторингу · з ' + (s.first || '').slice(0, 5)));
   box.appendChild(det);
   if (!(P.changes || []).length) box.appendChild(el('div', 'sub', 'Зміни цін окремих продавців з’являться після наступних перевірок (журнал ведеться з 10.12.2026).'));
 }
@@ -697,13 +698,18 @@ function histChart(P) {
     H.forEach((h, i) => { if (h[key]) { const c = add('circle', { cx: X(i), cy: Y(h[key]), r: 3.5, fill: color }); const t = document.createElementNS(ns, 'title'); t.textContent = h.d + ': ' + fmt(h[key]); c.appendChild(t); } });
   };
   // відмітки зміни РРЦ
-  let alt = 0;
+  // (лише стійкі зміни: якщо за день-два РРЦ повернулась — це збій даних, не зміна; підпис — якщо не налазить на попередній)
+  let lastX = -1e9;
   H.forEach((h, i) => {
     if (!i || !h.rrp || !H[i - 1].rrp || Math.abs(h.rrp - H[i - 1].rrp) < 1) return;
+    if (H[i + 1] && H[i + 1].rrp && Math.abs(H[i + 1].rrp - H[i - 1].rrp) < 1) return;
+    if (H[i - 2] && H[i - 2].rrp && Math.abs(h.rrp - H[i - 2].rrp) < 1 && Math.abs(H[i - 1].rrp - h.rrp) >= 1 && H[i - 1].rrp !== H[i - 2].rrp) return;
     const x = X(i), dn = h.rrp < H[i - 1].rrp;
     add('line', { x1: x, x2: x, y1: T - 4, y2: Hh - B, stroke: '#9fb3ea', 'stroke-dasharray': '3 3' });
-    const tx = add('text', { x: x > W - 180 ? x - 4 : x + 4, y: T - 12 + (alt++ % 2) * 12, 'text-anchor': x > W - 180 ? 'end' : 'start' },
-      'РРЦ ' + (dn ? '↓ ' : '↑ ') + Math.round(h.rrp).toLocaleString('uk-UA'));
+    if (x - lastX < 120) return;
+    lastX = x;
+    const tx = add('text', { x: x > W - 150 ? x - 4 : x + 4, y: T - 10, 'text-anchor': x > W - 150 ? 'end' : 'start' },
+      'РРЦ ' + (dn ? '↓ ' : '↑ ') + Math.round(h.rrp).toLocaleString('uk-UA') + ' (' + h.d + ')');
     tx.style.fill = '#2f5bd3'; tx.style.fontSize = '11px';
   });
   an.forEach(a => {
