@@ -231,7 +231,6 @@ function kpi(val, label, cls) { const k = el('div', 'kpi' + (cls ? ' ' + cls : '
 kpi(D.kpi.shops, 'магазинів нижче РРЦ' + (D.kpi.shops !== D.kpi.shopsNoMp ? ' (з них маркетплейсів: ' + (D.kpi.shops - D.kpi.shopsNoMp) + ')' : ''), 'red');
 kpi(D.kpi.items, 'товарних позицій нижче РРЦ', 'red');
 kpi(D.kpi.avg ? pct(D.kpi.avg) : '—', 'середнє відхилення від РРЦ');
-(function () { const g = D.shops.reduce((a, x) => a + x.gap, 0); if (g) kpi(g >= 1e6 ? String(Math.round(g / 1e4) / 100).replace('.', ',') + ' млн грн' : money(g), 'сума заниження (по 1 шт. кожної позиції)', 'red'); })();
 kpi(D.kpi.checkedShops, 'магазинів під моніторингом (' + D.kpi.checkedPages + ' сторінок)');
 if (D.kpi.fixed30) kpi(D.kpi.fixed30, 'позицій виправлено за 30 днів', 'green');
 if (D.kpi.repeat) kpi(D.kpi.repeat, 'магазинів знову знизили ціну після виправлення', 'red');
