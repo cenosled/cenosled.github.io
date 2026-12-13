@@ -213,7 +213,8 @@ const WEEK = Date.now() - 7 * 864e5;
 D.shops.forEach(s => {
   s.gap = s.items.reduce((a, i) => a + Math.max(0, i.rrp - i.p), 0);
   const ts = s.items.map(i => dayT(i.since)).filter(Boolean);
-  s.first = ts.length ? Math.min.apply(null, ts) : dayT(s.since);
+  if (dayT(s.since)) ts.push(dayT(s.since));   // з 13.12.2026: дата «під наглядом» теж рахується — інакше магазин, що знову знизив ціни, виглядав «новим»
+  s.first = ts.length ? Math.min.apply(null, ts) : 0;
   if (!s.since && s.first) { const d = new Date(s.first); s.since = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }
   s.hlOnly = s.items.every(i => i.hl);
   s.isNew = !!s.first && s.first >= WEEK;
