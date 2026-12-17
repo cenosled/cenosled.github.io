@@ -102,7 +102,7 @@ function fail(t) { document.getElementById('sub').textContent = t; }
 // З 18.11.2026: безкоштовний доступ обмежений у часі; власник відкриває за посиланням з &o=…
 // З 19.11.2026: доступ відновлено на місяць — до кінця 19.12.2026 за Києвом
 // З 17.12.2026: термін — у спільному /access.js (той самий для «Ціни ринку»)
-const DEADLINE = ACCESS.DEADLINE;
+const DEADLINE = window.ACCESS ? ACCESS.DEADLINE : new Date('2027-01-17T00:00:00+02:00').getTime();
 const SUB_MAIL = 'mailto:info@safecity.in.ua?subject=' + encodeURIComponent('Підписка на звіт «Моніторинг дотримання РРЦ»') +
   '&body=' + encodeURIComponent('Добрий день!\n\nХочемо оформити підписку на щоденний звіт про порушення РРЦ.\n\nКомпанія:\nКонтактна особа:\nТелефон:\n');
 const OWNER_HASH = '8c84c1b3afaacc1d372f7320b42c9ace41eab94a3e78dc6fc6dd312b7e1f654c';
@@ -113,7 +113,7 @@ function isOwner_() {
     .then(b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('') === OWNER_HASH)
     .catch(() => false);
 }
-function closePage_() { return ACCESS.close('Порушення РРЦ'); }   // з 17.12.2026 — спільне повідомлення
+function closePage_() { return window.ACCESS ? ACCESS.close('Порушення РРЦ') : closePageOld_(); }   // з 17.12.2026 — спільне повідомлення
 function closePageOld_() {
   const w = document.querySelector('.wrap'); w.textContent = '';
   const c = document.createElement('div'); c.className = 'closed';
@@ -225,7 +225,7 @@ D.shops.forEach(s => {
 
 $('sub').textContent = 'Постачальник: ' + D.supplier + (D.updated ? ' · дані на ' + D.updated : '');
 // з 19.11.2026: до якого числа діє доступ
-ACCESS.note($('sub'), 'звіту');
+if (window.ACCESS) ACCESS.note($('sub'), 'звіту');
 
 function kpi(val, label, cls) { const k = el('div', 'kpi' + (cls ? ' ' + cls : '')); k.appendChild(el('b', '', val)); k.appendChild(el('span', '', label)); $('kpis').appendChild(k); }
 kpi(D.kpi.shops, 'магазинів нижче РРЦ' + (D.kpi.shops !== D.kpi.shopsNoMp ? ' (з них маркетплейсів: ' + (D.kpi.shops - D.kpi.shopsNoMp) + ')' : ''), 'red');
