@@ -135,6 +135,7 @@ tr.gm td:nth-child(2){padding-left:28px}
 </div>
 <div id="dlgMsg" class="msg"></div>
 </div></div>
+<script src="/access.js?v=20261217"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwFwXzC3kOiKnSVoOrKehsx7Pd-xF5gC7zL_Tgz9LF_Iz4ji56jITr-Wx3ofuwUfGgM/exec';
 const K = new URLSearchParams(location.search).get('k') || '';
@@ -162,6 +163,7 @@ function load(pickCode) {
       (!newest ? 'ще не перевірялось' : newest === oldest && fresh === act.length ? 'усі товари перевірено ' + newest
         : 'перевірено ' + newest + ': ' + fresh + ' з ' + act.length + ' товарів, решта — ' + (oldest === newest ? 'ще не перевірені' : 'від ' + oldest) + ' (перевірка триває)') +
       ' · відстежується ' + D.count + ' з ' + D.limit;
+    ACCESS.note($('sub'), 'модуля');                       // з 17.12.2026: термін доступу, як у «Порушення РРЦ»
     $('addBtn').style.display = '';
     $('list').textContent = ''; $('tabs').textContent = '';
     if (!D.products.length) $('list').appendChild(el('div', 'empty', 'Товарів для відстеження ще немає. Натисніть «+ Додати товар».'));
@@ -188,7 +190,7 @@ function load(pickCode) {
     if (D.products.length) pick(D.products.some(P => P.code === want) ? want : D.products[0].code);
   }).catch(() => $('sub').textContent = 'Не вдалося завантажити дані. Спробуйте оновити сторінку.');
 }
-load();
+ACCESS.check('Ціни ринку').then(ok => { if (ok) load(); });   // з 17.12.2026: після терміну — сторінка закрита (власнику — відкрита)
 
 // Ціна лише з Google Покупок (сайт магазину не пускає перевірку) — показуємо сірим, у підсумки не рахуємо
 const UNV = 'ціна не перевірена';

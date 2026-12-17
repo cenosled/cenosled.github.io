@@ -94,14 +94,15 @@ a{color:var(--accent)}.empty{color:var(--mute);padding:24px;text-align:center}
 <div class="foot">Ціни перевіряються автоматично щодня (Пн–Пт) на сторінках магазинів. Порушення — ціна нижча за РРЦ постачальника.
 Позначка «за назвою» — на сторінці немає коду товару, товар визначено за моделлю в назві. Позначка «Hotline» — ціну магазину знайдено на Hotline.ua. Посилання веде на сторінку, де знайдено ціну.</div>
 </div>
+<script src="/access.js?v=20261217"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwFwXzC3kOiKnSVoOrKehsx7Pd-xF5gC7zL_Tgz9LF_Iz4ji56jITr-Wx3ofuwUfGgM/exec';
 const K = new URLSearchParams(location.search).get('k') || '';
 function fail(t) { document.getElementById('sub').textContent = t; }
 // З 18.11.2026: безкоштовний доступ обмежений у часі; власник відкриває за посиланням з &o=…
 // З 19.11.2026: доступ відновлено на місяць — до кінця 19.12.2026 за Києвом
-// З 17.12.2026: продовжено до кінця 16.01.2027 за Києвом
-const DEADLINE = new Date('2027-01-17T00:00:00+02:00').getTime();
+// З 17.12.2026: термін — у спільному /access.js (той самий для «Ціни ринку»)
+const DEADLINE = ACCESS.DEADLINE;
 const SUB_MAIL = 'mailto:info@safecity.in.ua?subject=' + encodeURIComponent('Підписка на звіт «Моніторинг дотримання РРЦ»') +
   '&body=' + encodeURIComponent('Добрий день!\n\nХочемо оформити підписку на щоденний звіт про порушення РРЦ.\n\nКомпанія:\nКонтактна особа:\nТелефон:\n');
 const OWNER_HASH = '8c84c1b3afaacc1d372f7320b42c9ace41eab94a3e78dc6fc6dd312b7e1f654c';
@@ -112,7 +113,8 @@ function isOwner_() {
     .then(b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('') === OWNER_HASH)
     .catch(() => false);
 }
-function closePage_() {
+function closePage_() { return ACCESS.close('Порушення РРЦ'); }   // з 17.12.2026 — спільне повідомлення
+function closePageOld_() {
   const w = document.querySelector('.wrap'); w.textContent = '';
   const c = document.createElement('div'); c.className = 'closed';
   const h = document.createElement('h1'); h.textContent = 'Безкоштовний доступ завершено'; c.appendChild(h);
@@ -223,11 +225,7 @@ D.shops.forEach(s => {
 
 $('sub').textContent = 'Постачальник: ' + D.supplier + (D.updated ? ' · дані на ' + D.updated : '');
 // з 19.11.2026: до якого числа діє доступ
-(function () {
-  const e = new Date(DEADLINE - 1), d = new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kiev', day: '2-digit', month: '2-digit', year: 'numeric' }).format(e);
-  const x = document.createElement('div'); x.className = 'sub acc'; x.textContent = 'Доступ до звіту діє до ' + d + ' включно';
-  $('sub').after(x);
-})();
+ACCESS.note($('sub'), 'звіту');
 
 function kpi(val, label, cls) { const k = el('div', 'kpi' + (cls ? ' ' + cls : '')); k.appendChild(el('b', '', val)); k.appendChild(el('span', '', label)); $('kpis').appendChild(k); }
 kpi(D.kpi.shops, 'магазинів нижче РРЦ' + (D.kpi.shops !== D.kpi.shopsNoMp ? ' (з них маркетплейсів: ' + (D.kpi.shops - D.kpi.shopsNoMp) + ')' : ''), 'red');
