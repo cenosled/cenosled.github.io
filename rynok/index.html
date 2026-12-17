@@ -37,6 +37,7 @@ details.hid{margin-top:8px;font-size:13px}.hrow{display:flex;gap:8px;align-items
 td.yes{color:var(--green)}td.no{color:var(--red)}td.unk{color:var(--mute)}tr.unv td{color:var(--mute)}tr.unv td a{color:var(--mute)}
 td.t{white-space:normal;min-width:220px;color:var(--mute);font-size:12px}
 .tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-left:6px}
+.tag.tc{background:#1d2330;border-color:#1d2330;color:#fff;font-weight:600}
 a{color:var(--accent)}.empty{color:var(--mute);padding:20px;text-align:center}
 .btn{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
 .btn:hover{background:#f0f2f5}
@@ -313,6 +314,8 @@ function product(P) {
       const td = el('td'); const a = el('a', '', s.s ? s.s : s.d); a.href = s.u; a.target = '_blank'; a.rel = 'noopener'; td.appendChild(a);
       if (s.s) td.appendChild(el('span', 'tag', s.d));
       if (s.d === SUPPLIER_DOM) td.appendChild(el('span', 'tag', 'постачальник'));
+      // з 17.12.2026: на сторінці магазину вказано артикул TRINITI — найімовірніше, товар з прайсу TRINITI
+      if (/код TRINITI на сторінці/.test(s.note || '')) { const tc = el('span', 'tag tc', 'код TRINITI'); tc.title = 'На сторінці магазину вказано артикул TRINITI — найімовірніше, товар з прайсу TRINITI'; td.appendChild(tc); }
       if (s.st === UNV) { const g = el('span', 'tag g', 'ціна з Google'); g.title = 'Сайт магазину не пускає перевірку — ціна з Google Покупок, може бути застарілою. У підсумки не враховано.'; td.appendChild(g); }
       r.appendChild(td);
       r.appendChild(el('td', 'num', fmt(s.p)));
@@ -357,7 +360,7 @@ function product(P) {
   cBelow.onchange = draw; cStock.onchange = draw; cGroup.onchange = draw; draw();
   dl.onclick = () => xls([['Магазин', 'Продавець', 'Ціна', 'РРЦ', 'Різниця %', 'Наявність', 'Вперше знайдено', 'Посилання']]
     .concat(P.sellers.map(s => [s.d, s.s, s.p, P.rrp, s.diff == null ? '' : s.diff, s.a, s.first, s.u])), 'Ціни ринку ' + P.code);
-  box.appendChild(el('div', 'sub', 'Натисніть на рядок, щоб побачити назву товару на сторінці магазину. Наявність — як її вказує магазин: «—» — магазин не показує наявність; «уточнити» — на Hotline магазин пише «уточнюйте у продавця». Сірий рядок з позначкою «ціна з Google» — сайт магазину не пускає автоматичну перевірку, ціна з Google Покупок може бути застарілою; такі ціни не входять у мінімум, медіану й порушення РРЦ. Однакові ціни трьох і більше продавців згорнуто в один рядок — натисніть, щоб розгорнути.'));
+  box.appendChild(el('div', 'sub', 'Натисніть на рядок, щоб побачити назву товару на сторінці магазину. Наявність — як її вказує магазин: «—» — магазин не показує наявність; «уточнити» — на Hotline магазин пише «уточнюйте у продавця». Сірий рядок з позначкою «ціна з Google» — сайт магазину не пускає автоматичну перевірку, ціна з Google Покупок може бути застарілою; такі ціни не входять у мінімум, медіану й порушення РРЦ. «код TRINITI» — на сторінці магазину вказано артикул TRINITI. Однакові ціни трьох і більше продавців згорнуто в один рядок — натисніть, щоб розгорнути.'));
   if (P.pages) box.appendChild(el('div', 'sub', 'Перевірено сторінок: ' + P.pages + ', з них відкинуто як інший товар або список товарів: ' + P.rejected + '.'));
   hiddenList(P, box);
   analogs(P, box);
