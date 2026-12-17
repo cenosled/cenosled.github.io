@@ -58,6 +58,7 @@ a{color:var(--accent)}.empty{color:var(--mute);padding:24px;text-align:center}
 .mb{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#e5675e;min-width:120px}.mb i{display:block;height:100%}.mb .f{background:var(--green)}.mb .g{background:#f2c94c}
 .more{margin-top:8px}
 .tag.new{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.tag.tc{background:#1d2330;border-color:#1d2330;color:#fff;font-weight:600}.tag.tb{border-color:#1d2330;color:#1d2330;font-weight:600}
 .gap{font-size:12px;color:var(--mute);text-align:right;min-width:90px}.gap b{color:var(--red);font-size:13px}
 .views{display:inline-flex;gap:4px;padding:3px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
 .views button{font:inherit;font-size:14px;border:0;background:none;padding:7px 14px;border-radius:8px;cursor:pointer;color:var(--mute);font-weight:600}
@@ -102,6 +103,8 @@ function fail(t) { document.getElementById('sub').textContent = t; }
 // З 18.11.2026: безкоштовний доступ обмежений у часі; власник відкриває за посиланням з &o=…
 // З 19.11.2026: доступ відновлено на місяць — до кінця 19.12.2026 за Києвом
 // З 17.12.2026: термін — у спільному /access.js (той самий для «Ціни ринку»)
+// з 17.12.2026: бренди, які завозить не лише TRINITI — для них позначку «бренд імпорту TRINITI» не ставимо
+const NOT_EXCL_BRANDS = ['cudy', 'marstek'];
 const DEADLINE = window.ACCESS ? ACCESS.DEADLINE : new Date('2027-01-17T00:00:00+02:00').getTime();
 const SUB_MAIL = 'mailto:info@safecity.in.ua?subject=' + encodeURIComponent('Підписка на звіт «Моніторинг дотримання РРЦ»') +
   '&body=' + encodeURIComponent('Добрий день!\n\nХочемо оформити підписку на щоденний звіт про порушення РРЦ.\n\nКомпанія:\nКонтактна особа:\nТелефон:\n');
@@ -221,6 +224,10 @@ D.shops.forEach(s => {
   if (!s.since && s.first) { const d = new Date(s.first); s.since = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }
   s.hlOnly = s.items.every(i => i.hl);
   s.isNew = !!s.first && s.first >= WEEK;
+  // з 17.12.2026: ознаки, що магазин бере товар у TRINITI — артикул TRINITI на сторінці або бренд імпорту TRINITI
+  const own = s.items.filter(i => i.c !== undefined ? i.c : !i.nm && !i.hl);
+  s.tcCodes = own.map(i => i.v);
+  s.tbBrands = [...new Set(s.items.map(i => String(i.b || '').trim()).filter(b => b && !NOT_EXCL_BRANDS.includes(b.toLowerCase())))];
 });
 
 $('sub').textContent = 'Постачальник: ' + D.supplier + (D.updated ? ' · дані на ' + D.updated : '');
@@ -362,7 +369,7 @@ if (D.complaints.length) {
       }
     };
     draw();
-    card.appendChild(el('div', 'sub', 'Натисніть на рядок, щоб перейти до позицій магазину; на заголовок колонки — щоб відсортувати. Смуга: зелене — виправлено, жовте — прибрали з продажу, червоне — зараз нижче РРЦ. 🔁 повторно — магазин виправив позицію, а потім знову опустив ціну нижче РРЦ.'));
+    card.appendChild(el('div', 'sub', 'Натисніть на рядок, щоб перейти до позицій магазину; на заголовок колонки — щоб відсортувати. Смуга: зелене — виправлено, жовте — прибрали з продажу, червоне — зараз нижче РРЦ. 🔁 повторно — магазин виправив позицію, а потім знову опустив ціну нижче РРЦ. «код TRINITI» — на сторінці магазину вказано артикул TRINITI; «бренд імпорту TRINITI» — магазин продає бренд, який завозить TRINITI.'));
     card.appendChild(note);
     $('compl').appendChild(card);
   });
@@ -542,6 +549,15 @@ function render() {
     const name = el('div'); name.appendChild(el('span', 'dom', dn(s.d))); if (s.mp) name.appendChild(el('span', 'tag', 'маркетплейс'));
     if (s.rep) name.appendChild(el('span', 'tag rep', 'повторно'));
     if (s.isNew) { const nt = el('span', 'tag new', 'новий'); nt.title = 'Перше порушення — за останні 7 днів'; name.appendChild(nt); }
+    if (s.tcCodes && s.tcCodes.length) {
+      const tc = el('span', 'tag tc', 'код TRINITI');
+      tc.title = 'На сторінках магазину вказано артикул TRINITI (' + s.tcCodes.length + ' поз.: ' + s.tcCodes.slice(0, 5).join(', ') + (s.tcCodes.length > 5 ? '…' : '') + ') — найімовірніше, товар з прайсу TRINITI';
+      name.appendChild(tc);
+    } else if (s.tbBrands && s.tbBrands.length) {
+      const tb = el('span', 'tag tb', 'бренд імпорту TRINITI');
+      tb.title = 'Продає бренди, які завозить TRINITI: ' + s.tbBrands.join(', ');
+      name.appendChild(tb);
+    }
     if (s.mgr) name.appendChild(el('span', 'mgr', s.mgr));
     if (s.rep) name.appendChild(el('div', 'sub', 'після виправлення знову знизив ціну: ' + s.rep.n + ' поз., останній раз ' + s.rep.last));
     if (s.since) name.appendChild(el('div', 'sub', 'порушує щонайменше з ' + s.since));
