@@ -112,7 +112,7 @@ tr.gm td:nth-child(2){padding-left:28px}
 </div>
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true">
 <button class="x" id="dlgX" aria-label="Закрити">×</button>
-<h2>Додати товар для відстеження</h2>
+<h2 id="dlgH">Додати товар для відстеження</h2>
 <div class="sub" id="dlgCount"></div>
 <div class="seg" id="seg"><button data-t="triniti" class="on">Товар TRINITI</button><button data-t="analog">Аналог конкурента</button><button data-t="expected">Ще немає у фіді</button></div>
 <div id="stT">
@@ -135,6 +135,7 @@ tr.gm td:nth-child(2){padding-left:28px}
 <div id="rules" style="display:none">
   <div class="picked" id="picked"></div>
   <label class="fl">Назва у звіті</label><input id="rTitle" maxlength="90">
+  <div id="rQbox" style="display:none"><label class="fl">Пошукові запити <span class="hint">через «;» — як товар шукати в Google (напр. OUPES Exodus 700; OUPES LP700-E)</span></label><textarea id="rQ" rows="2"></textarea></div>
   <label class="fl">Обов'язково в назві товару на сайті <span class="hint">через «;», варіанти через «|»</span></label><input id="rMust">
   <label class="fl">Відкидати, якщо в назві є <span class="hint">через «;» — аксесуари, комплекти, інші моделі серії</span></label><textarea id="rExcl" rows="3"></textarea>
   <label class="fl">Ваше ім'я <span class="hint">необов'язково — щоб колеги бачили, хто додав</span></label><input id="who" maxlength="40">
@@ -222,7 +223,8 @@ function manage(P, box) {
     if (!confirm('Видалити «' + P.title + '»' + (P.type === 'triniti' && P.analogs && P.analogs.length ? ' разом з аналогами (' + P.analogs.length + ')' : '') + ' з відстеження?')) return;
     db.disabled = true; api('mkdel', { code: P.code }).then(r => { if (r.error) { alert(r.error); db.disabled = false; } else load(P.type === 'analog' ? P.of : null); });
   };
-  m.appendChild(pb); m.appendChild(db);
+  const eb = el('button', 'btn sm', 'Змінити пошук'); eb.onclick = () => openEdit(P);       // з 21.12.2026
+  m.appendChild(eb); m.appendChild(pb); m.appendChild(db);
   box.appendChild(m);
 }
 
@@ -506,6 +508,7 @@ function analogs(P, box) {
 let mode = 'triniti', chosen = null, previewed = false;
 function setMode(t) {
   mode = t;
+  $('seg').style.display = ''; $('rQbox').style.display = 'none'; $('saveBtn').textContent = 'Додати до відстеження'; $('dlgH').textContent = 'Додати товар для відстеження';
   [...$('seg').children].forEach(b => b.classList.toggle('on', b.dataset.t === t));
   $('stT').style.display = t === 'triniti' ? '' : 'none';
   $('stA').style.display = t === 'analog' ? '' : 'none';
@@ -522,6 +525,23 @@ function openDlg(t, of) {
   $('q').value = ''; $('res').textContent = ''; $('an').value = ''; $('en').value = '';
   $('ov').classList.add('on');
   setTimeout(() => (t === 'analog' ? $('an') : t === 'expected' ? $('en') : $('q')).focus(), 50);
+}
+// з 21.12.2026: «Змінити пошук» — та сама форма з поточними правилами товару
+function openEdit(P) {
+  if (!D) return;
+  setMode('none');
+  $('dlgH').textContent = 'Змінити пошук товару';
+  $('seg').style.display = 'none'; $('dlgCount').textContent = '';
+  chosen = { edit: P.code };
+  $('picked').textContent = P.title + (P.type === 'expected' ? ' (ще немає у фіді TRINITI)' : P.type === 'analog' ? ' (аналог)' : ' · код ' + P.code);
+  $('rTitle').value = P.title; $('rQ').value = P.queries || ''; $('rMust').value = P.must || ''; $('rExcl').value = P.excl || '';
+  $('rQbox').style.display = ''; $('rules').style.display = ''; $('prev').textContent = '';
+  $('prevBtn').disabled = !D.canPreview || D.previewLeft <= 0;
+  $('prevBtn').textContent = 'Перевірити пошук' + (D.canPreview ? ' (лишилось ' + D.previewLeft + ' на сьогодні)' : ' (недоступно)');
+  $('saveBtn').textContent = 'Зберегти й перевірити заново';
+  $('dlgMsg').textContent = 'Після збереження товар пройде повну перевірку протягом 10–20 хвилин.';
+  $('ov').classList.add('on');
+  setTimeout(() => $('rTitle').focus(), 50);
 }
 $('addBtn').onclick = () => openDlg('triniti');
 $('dlgX').onclick = () => $('ov').classList.remove('on');
@@ -622,7 +642,7 @@ $('prevBtn').onclick = () => {
   if (!chosen) return;
   const b = $('prevBtn'); b.disabled = true;
   $('prev').textContent = 'Шукаю в Google і Google Покупках… (5–10 с)';
-  api('preview', { q: $('rTitle').value, must: $('rMust').value, excl: $('rExcl').value }).then(r => {
+  api('preview', { q: chosen.edit && $('rQ').value.trim() ? $('rQ').value.split(';')[0].trim() : $('rTitle').value, must: $('rMust').value, excl: $('rExcl').value }).then(r => {
     $('prev').textContent = '';
     if (r.error) { $('prev').textContent = r.error; b.disabled = false; return; }
     D.previewLeft = r.left;
@@ -645,6 +665,13 @@ $('prevBtn').onclick = () => {
 $('saveBtn').onclick = () => {
   if (!chosen) return;
   const b = $('saveBtn'); b.disabled = true;
+  if (chosen.edit) {
+    $('dlgMsg').textContent = 'Зберігаю…';
+    return api('mkedit', { code: chosen.edit, title: $('rTitle').value, queries: $('rQ').value, must: $('rMust').value, excl: $('rExcl').value })
+      .then(r => { b.disabled = false; if (r.error) return $('dlgMsg').textContent = r.error;
+        $('dlgMsg').textContent = ''; $('ov').classList.remove('on'); alertMsg('Збережено. Повна перевірка — протягом 10–20 хвилин.'); load(r.code); })
+      .catch(() => { b.disabled = false; $('dlgMsg').textContent = 'Не вдалося зберегти. Спробуйте ще раз.'; });
+  }
   $('dlgMsg').textContent = 'Додаю…';
   api('mkadd', Object.assign({}, chosen, { of: ofCode, title: $('rTitle').value, must: $('rMust').value, excl: $('rExcl').value, who: $('who').value }))
     .then(r => {
