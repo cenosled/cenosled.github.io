@@ -239,7 +239,13 @@ function product(P) {
     const ch = inStock.filter(s => s.p === prices[0])[0];
     kpi(fmt(prices[0]), 'найнижча ціна · ' + (ch.s ? ch.s + ' на ' : '') + ch.d, prices[0] < P.rrp ? 'red' : '');
     kpi(fmt(med), 'медіана ринку');
-    kpi(String(below.length), 'продають нижче РРЦ', below.length ? 'red' : 'green');
+    // з 21.12.2026: поруч з підтвердженими — хто ще дешевше РРЦ, але не рахується (без наявності, ціна лише з Google, у межах допуску 1 %)
+    const cheap = s => P.rrp && s.p < P.rrp - 0.5 && s.d !== SUPPLIER_DOM;
+    const xNo = market.filter(s => s.st === 'немає в наявності' && cheap(s)).length;
+    const xUnv = P.sellers.filter(s => s.st === UNV && cheap(s)).length;
+    const xTol = inStock.filter(s => s.st !== 'нижче РРЦ' && cheap(s)).length;
+    const xs = [xNo && xNo + ' без наявності', xUnv && xUnv + ' з ціною лише з Google (не перевірено)', xTol && xTol + ' дешевше менш ніж на 1 % (у межах допуску)'].filter(Boolean);
+    kpi(String(below.length), 'продають нижче РРЦ' + (xs.length ? ' · ще дешевше РРЦ, але не враховано: ' + xs.join(', ') : ''), below.length ? 'red' : 'green');
   }
   box.appendChild(k);
 
