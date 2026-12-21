@@ -78,6 +78,8 @@ a{color:var(--accent)}.empty{color:var(--mute);padding:20px;text-align:center}
 .topnav svg{width:16px;height:16px;flex:none}
 @media(max-width:600px){.topnav{display:flex}.topnav a{flex:1;justify-content:center;padding:8px 6px;font-size:13px}}
 .hist{margin:6px 0 0}.hist rect.b{cursor:pointer}.hist rect.b:hover{opacity:.8}
+.try{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px}.try input{width:130px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px}.try.on{background:#eef2fc;border-radius:10px;padding:8px 10px}
+.tag.ex{background:#fdf5d6;border-color:#f0e0a0;color:var(--amber)}
 .rng{display:inline-flex;gap:6px;align-items:center;font-size:13px;background:#eef2fc;color:var(--accent);border-radius:8px;padding:4px 8px}
 .rng button{border:0;background:none;color:var(--accent);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
 table.sel td{padding:7px 12px}table.sel tr.row{cursor:pointer}table.sel tr.row:hover td{background:#fafbfc}
@@ -112,7 +114,7 @@ tr.gm td:nth-child(2){padding-left:28px}
 <button class="x" id="dlgX" aria-label="Закрити">×</button>
 <h2>Додати товар для відстеження</h2>
 <div class="sub" id="dlgCount"></div>
-<div class="seg" id="seg"><button data-t="triniti" class="on">Товар TRINITI</button><button data-t="analog">Аналог конкурента</button></div>
+<div class="seg" id="seg"><button data-t="triniti" class="on">Товар TRINITI</button><button data-t="analog">Аналог конкурента</button><button data-t="expected">Ще немає у фіді</button></div>
 <div id="stT">
   <label class="fl">Код або назва товару з каталогу TRINITI</label>
   <input id="q" placeholder="Напр. Venus A або 42-00944" autocomplete="off">
@@ -124,6 +126,11 @@ tr.gm td:nth-child(2){padding-left:28px}
   <div id="ofres" class="res"></div>
   <label class="fl">Назва товару-аналога (бренд і модель)</label>
   <div class="row"><input id="an" placeholder="Напр. EcoFlow STREAM Ultra" autocomplete="off"><button class="btn" id="anGo">Далі</button></div>
+</div>
+<div id="stE" style="display:none">
+  <div class="sub">Товар, який TRINITI тільки планує завозити й якого ще немає в каталозі. Система збере ціни ринку, щоб підібрати РРЦ; коли товар з'явиться у фіді — його можна буде прив'язати до коду.</div>
+  <label class="fl">Назва товару (бренд і модель)</label>
+  <div class="row"><input id="en" placeholder="Напр. OUPES S2-E 2500W 2048Wh" autocomplete="off"><button class="btn" id="enGo">Далі</button></div>
 </div>
 <div id="rules" style="display:none">
   <div class="picked" id="picked"></div>
@@ -154,7 +161,8 @@ function load(pickCode) {
     D = d;
     if (D.error) return $('sub').textContent = D.error === 'forbidden' ? 'Доступ заборонено.' : 'Не вдалося зібрати дані: ' + D.error;
     // Заголовок: коли перевірено ВСІ активні товари, а не лише останній (з 30.11.2026)
-    const act = []; D.products.forEach(P => { if (P.on) act.push(P); (P.analogs || []).forEach(A => { if (A.on) act.push(A); }); });
+    D.expected = D.expected || [];                                            // з 21.12.2026: товари, яких ще немає у фіді TRINITI
+    const act = []; D.products.concat(D.expected).forEach(P => { if (P.on) act.push(P); (P.analogs || []).forEach(A => { if (A.on) act.push(A); }); });
     const tm = c => { const m = /^(\d\d)\.(\d\d)\.(\d{4})(?: (\d\d):(\d\d))?/.exec(c || ''); return m ? +new Date(+m[3], m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)) : 0; };
     const days = act.map(P => (P.checked || '').slice(0, 10)).filter(Boolean);
     const newest = days.length ? days.reduce((a, b) => tm(a) >= tm(b) ? a : b) : '';
@@ -163,15 +171,16 @@ function load(pickCode) {
     $('sub').textContent = (D.supplier ? 'Для ' + D.supplier + ' · ' : '') +
       (!newest ? 'ще не перевірялось' : newest === oldest && fresh === act.length ? 'усі товари перевірено ' + newest
         : 'перевірено ' + newest + ': ' + fresh + ' з ' + act.length + ' товарів, решта — ' + (oldest === newest ? 'ще не перевірені' : 'від ' + oldest) + ' (перевірка триває)') +
-      ' · відстежується ' + D.count + ' з ' + D.limit;
+      ' · відстежується ' + D.count + ' з ' + D.limit + (D.expected.length ? ' · очікуваних ' + D.expCount + ' з ' + D.expLimit : '');
     if (window.ACCESS) ACCESS.note($('sub'), 'модуля');                       // з 17.12.2026: термін доступу, як у «Порушення РРЦ»
     $('addBtn').style.display = '';
     $('list').textContent = ''; $('tabs').textContent = '';
-    if (!D.products.length) $('list').appendChild(el('div', 'empty', 'Товарів для відстеження ще немає. Натисніть «+ Додати товар».'));
+    const ALL = D.products.concat(D.expected);
+    if (!ALL.length) $('list').appendChild(el('div', 'empty', 'Товарів для відстеження ще немає. Натисніть «+ Додати товар».'));
     // «Уточнюйте у продавця» на Hotline — окремий статус, не «є» (з 23.11.2026; старі рядки теж)
     const unsure = s => { if (s.a === 'є' && /уточнюйте у продавця/i.test(s.note || '')) s.a = 'уточнити'; };
-    D.products.forEach(P => { P.sellers.forEach(unsure); (P.analogs || []).forEach(A => A.sellers.forEach(unsure)); });
-    D.products.forEach(product);
+    ALL.forEach(P => { P.sellers.forEach(unsure); (P.analogs || []).forEach(A => A.sellers.forEach(unsure)); });
+    ALL.forEach(product);
     const want = pickCode || new URLSearchParams(location.search).get('p');
     const boxes = [...document.querySelectorAll('.prod')];
     const pick = code => {
@@ -179,16 +188,17 @@ function load(pickCode) {
       [...document.querySelectorAll('.tab')].forEach(t => t.classList.toggle('on', t.dataset.code === code));
       try { const u = new URL(location.href); u.searchParams.set('p', code); history.replaceState(null, '', u); } catch (e) {}
     };
-    if (D.products.length > 1) D.products.forEach(P => {
+    if (ALL.length > 1) ALL.forEach(P => {
       const t = el('button', 'tab' + (P.on ? '' : ' off')); t.dataset.code = P.code;
       t.appendChild(document.createTextNode(P.title.replace(/\s*\(.*\)\s*$/, '')));
       const mk = P.sellers.filter(s => s.d !== SUPPLIER_DOM && s.st !== 'немає в наявності' && s.st !== UNV);
+      if (P.type === 'expected') { t.appendChild(el('small', '', 'очікується · ' + (!P.on ? 'на паузі' : mk.length ? 'продавців ' + mk.length : 'перевірка триває') + (P.match && P.match.length ? ' · є у фіді!' : ''))); t.onclick = () => pick(P.code); $('tabs').appendChild(t); return; }
       t.appendChild(el('small', '', !P.on ? 'на паузі' : mk.length ? 'нижче РРЦ: ' + mk.filter(s => s.st === 'нижче РРЦ').length + ' з ' + mk.length +
         (P.analogs.length ? ' · аналогів ' + P.analogs.length : '') : 'перевірка триває'));
       t.onclick = () => pick(P.code);
       $('tabs').appendChild(t);
     });
-    if (D.products.length) pick(D.products.some(P => P.code === want) ? want : D.products[0].code);
+    if (ALL.length) pick(ALL.some(P => P.code === want) ? want : ALL[0].code);
   }).catch(() => $('sub').textContent = 'Не вдалося завантажити дані. Спробуйте оновити сторінку.');
 }
 (window.ACCESS ? ACCESS.check('Ціни ринку') : Promise.resolve(true)).then(ok => { if (ok) load(); });   // з 17.12.2026: після терміну — сторінка закрита (власнику — відкрита)
@@ -218,16 +228,42 @@ function manage(P, box) {
 
 function product(P) {
   const box = el('div', 'prod'); box.dataset.code = P.code;
-  box.appendChild(el('h2', '', P.title));
-  box.appendChild(el('div', 'sub', 'Код ' + P.code + (P.rrp ? ' · РРЦ ' + fmt(P.rrp) : '') + (P.on ? '' : ' · на паузі') +
+  const EXP = P.type === 'expected';
+  const h2 = el('h2', '', P.title); if (EXP) h2.appendChild(el('span', 'tag ex', 'ще немає у фіді TRINITI')); box.appendChild(h2);
+  box.appendChild(el('div', 'sub', (EXP ? 'Очікуваний товар' : 'Код ' + P.code) + (P.rrp ? (P.tryOn ? ' · РРЦ для перевірки ' : ' · РРЦ ') + fmt(P.rrp) : '') + (P.on ? '' : ' · на паузі') +
     (P.checked ? ' · ціни перевірено ' + P.checked.slice(0, 16) : '')));
+  // з 21.12.2026: очікуваний товар з'явився у фіді TRINITI — прив'язати до коду (історія й продавці зберігаються)
+  if (EXP && P.match && P.match.length) {
+    const mb = el('div', 'verdict mid');
+    mb.appendChild(el('div', '', 'Схоже, товар уже з\'явився в каталозі TRINITI. Прив\'яжіть його до коду — далі він відстежуватиметься з РРЦ, зібрані ціни збережуться:'));
+    P.match.forEach(m => {
+      const b = el('button', 'btn sm', 'Прив\'язати до ' + m.c + ' · ' + m.n.slice(0, 70) + ' · ' + fmt(m.p)); b.style.margin = '6px 6px 0 0';
+      b.onclick = () => { if (!confirm('Прив\'язати «' + P.title + '» до товару ' + m.c + '?')) return; b.disabled = true;
+        api('mklink', { code: P.code, to: m.c }).then(r => { if (r.error) { alert(r.error); b.disabled = false; } else load(r.code); }); };
+      mb.appendChild(b);
+    });
+    box.appendChild(mb);
+  }
   const { market, inStock, prices, med } = stats(P);
   const below = inStock.filter(s => s.st === 'нижче РРЦ');
   if (!P.sellers.length) {
     box.appendChild(el('div', 'verdict mid', P.checked ? 'Під час останньої перевірки продавців не знайдено. Спробуйте уточнити правила пошуку або додати товар заново.' :
       'Товар додано. Перша перевірка (пошук усіх продавців) — протягом години; оновіть сторінку пізніше.'));
-    analogs(P, box); manage(P, box); $('list').appendChild(box); return;
+    if (P.type !== 'expected') analogs(P, box); manage(P, box); $('list').appendChild(box); return;
   }
+
+  // з 21.12.2026: «Яку РРЦ поставити?» — перерахунок сторінки з іншою РРЦ (лише в браузері, нічого не зберігається)
+  const cr = el('div', 'try' + (P.tryOn ? ' on' : ''));
+  cr.appendChild(el('span', '', EXP ? 'Яку РРЦ поставити? Введіть ціну —' : 'Перевірити іншу РРЦ:'));
+  const tin = el('input'); tin.type = 'number'; tin.min = '1'; tin.step = '1'; tin.inputMode = 'numeric';
+  tin.placeholder = P.rrp ? String(Math.round(P.rrp)) : 'напр. ' + String(Math.round((med || 10000) / 100) * 100 - 1);
+  if (P.tryOn) tin.value = String(Math.round(P.rrp));
+  const tgo = el('button', 'btn sm', 'Показати'); tgo.onclick = () => { const v = +String(tin.value).replace(/\s/g, ''); if (v > 0) applyRrp(P, v); };
+  tin.onkeydown = e => { if (e.key === 'Enter') tgo.click(); };
+  cr.appendChild(tin); cr.appendChild(tgo);
+  if (P.tryOn) { const rs = el('button', 'btn sm', P._orig.rrp ? 'Повернути РРЦ ' + fmt(P._orig.rrp) : 'Скинути'); rs.onclick = () => applyRrp(P, 0); cr.appendChild(rs); }
+  cr.appendChild(el('span', 'sub', EXP ? 'побачите, скільки продавців буде нижче цієї РРЦ і де вона відносно ринку' : 'сторінка перерахується з цією РРЦ, нічого не зберігається'));
+  box.appendChild(cr);
 
   const k = el('div', 'kpis');
   const kpi = (v, l, c) => { const d = el('div', 'kpi' + (c ? ' ' + c : '')); d.appendChild(el('b', '', v)); d.appendChild(el('span', '', l)); k.appendChild(d); };
@@ -245,7 +281,8 @@ function product(P) {
     const xUnv = P.sellers.filter(s => s.st === UNV && cheap(s)).length;
     const xTol = inStock.filter(s => s.st !== 'нижче РРЦ' && cheap(s)).length;
     const xs = [xNo && xNo + ' без наявності', xUnv && xUnv + ' з ціною лише з Google (не перевірено)', xTol && xTol + ' дешевше менш ніж на 1 % (у межах допуску)'].filter(Boolean);
-    kpi(String(below.length), 'продають нижче РРЦ' + (xs.length ? ' · ще дешевше РРЦ, але не враховано: ' + xs.join(', ') : ''), below.length ? 'red' : 'green');
+    if (P.rrp) kpi(String(below.length), (P.tryOn ? 'будуть нижче РРЦ ' + fmt(P.rrp) : 'продають нижче РРЦ') + (xs.length ? ' · ще дешевше РРЦ, але не враховано: ' + xs.join(', ') : ''), below.length ? 'red' : 'green');
+    else kpi('—', 'нижче РРЦ: введіть ціну вище, щоб перевірити');
   }
   box.appendChild(k);
 
@@ -253,15 +290,15 @@ function product(P) {
     const pos = prices.filter(p => p < P.rrp - 0.5).length;
     const dm = Math.round((P.rrp - med) / med * 1000) / 10;
     const v = el('div', 'verdict ' + (below.length === 0 ? 'ok' : below.length / prices.length > 0.3 ? 'bad' : 'mid'));
-    v.textContent = below.length === 0
+    v.textContent = (P.tryOn ? 'Якщо РРЦ буде ' + fmt(P.rrp) + ': ' : '') + (below.length === 0
       ? 'РРЦ у ринку: ніхто з ' + prices.length + ' продавців не продає дешевше за РРЦ.'
       : 'Дешевше за РРЦ продають ' + below.length + ' з ' + prices.length + ' продавців. ' +
         'РРЦ ' + (Math.abs(dm) < 1 ? 'дорівнює медіані ринку' : (dm > 0 ? 'вища за медіану ринку на ' : 'нижча за медіану ринку на ') + String(Math.abs(dm)).replace('.', ',') + ' %') +
-        '; найнижча ціна — на ' + String(Math.round((P.rrp - prices[0]) / P.rrp * 1000) / 10).replace('.', ',') + ' % нижче РРЦ.';
+        '; найнижча ціна — на ' + String(Math.round((P.rrp - prices[0]) / P.rrp * 1000) / 10).replace('.', ',') + ' % нижче РРЦ.');
     box.appendChild(v);
   }
   changes(P, box);
-  if (prices.length >= 3 && P.rrp) {
+  if (prices.length >= 3 && (P.rrp || EXP)) {
     box.appendChild(el('h3', '', 'Розподіл цін продавців'));
     box.appendChild(histo(P, inStock.filter(s => s.d !== SUPPLIER_DOM), r => setRange(r)));
     box.appendChild(el('div', 'sub', 'Кожен стовпчик — скільки продавців у цьому ціновому діапазоні; червоне — продавці нижче РРЦ (ті самі, що в картці вгорі), світло-сірі — трохи дешевше РРЦ, але в межах допуску 1 % або без наявності. Натисніть на стовпчик, щоб показати цих продавців у таблиці.'));
@@ -369,9 +406,24 @@ function product(P) {
   box.appendChild(el('div', 'sub', 'Натисніть на рядок, щоб побачити назву товару на сторінці магазину. Наявність — як її вказує магазин: «—» — магазин не показує наявність; «уточнити» — на Hotline магазин пише «уточнюйте у продавця». Сірий рядок з позначкою «ціна з Google» — сайт магазину не пускає автоматичну перевірку, ціна з Google Покупок може бути застарілою; такі ціни не входять у мінімум, медіану й порушення РРЦ. «код TRINITI» — на сторінці магазину вказано артикул TRINITI. Однакові ціни трьох і більше продавців згорнуто в один рядок — натисніть, щоб розгорнути.'));
   if (P.pages) box.appendChild(el('div', 'sub', 'Перевірено сторінок: ' + P.pages + ', з них відкинуто як інший товар або список товарів: ' + P.rejected + '.'));
   hiddenList(P, box);
-  analogs(P, box);
+  if (!EXP) analogs(P, box);
   manage(P, box);
   $('list').appendChild(box);
+}
+function applyRrp(P, v) {
+  if (!P._orig) P._orig = { rrp: P.rrp, s: P.sellers.map(s => [s.st, s.diff]) };
+  P.tryOn = v > 0; P.rrp = v > 0 ? v : P._orig.rrp;
+  P.sellers.forEach((s, i) => {
+    const o = P._orig.s[i];
+    if (!P.tryOn) { s.st = o[0]; s.diff = o[1]; return; }
+    if (!(s.p > 0)) return;
+    s.diff = Math.round((s.p - v) / v * 1000) / 10;
+    if (o[0] === 'ок' || o[0] === 'нижче РРЦ') s.st = s.diff <= -1 ? 'нижче РРЦ' : 'ок';
+  });
+  const old = document.querySelector('.prod[data-code="' + P.code + '"]');
+  product(P);
+  const nb = $('list').lastElementChild;
+  if (old) { nb.style.display = old.style.display; old.replaceWith(nb); }
 }
 
 // «Не той товар»: прибрати позицію зі звіту — вона більше не перевіряється (з 20.11.2026)
@@ -457,18 +509,19 @@ function setMode(t) {
   [...$('seg').children].forEach(b => b.classList.toggle('on', b.dataset.t === t));
   $('stT').style.display = t === 'triniti' ? '' : 'none';
   $('stA').style.display = t === 'analog' ? '' : 'none';
+  $('stE').style.display = t === 'expected' ? '' : 'none';
   $('rules').style.display = 'none'; $('prev').textContent = ''; $('dlgMsg').textContent = ''; chosen = null;
 }
 function openDlg(t, of) {
   if (!D) return;
-  $('dlgCount').textContent = 'Відстежується ' + D.count + ' з ' + D.limit + ' товарів (разом з аналогами).';
+  $('dlgCount').textContent = 'Відстежується ' + D.count + ' з ' + D.limit + ' товарів (разом з аналогами)' + (D.expLimit ? '; очікуваних ' + (D.expCount || 0) + ' з ' + D.expLimit + ' — окремий ліміт.' : '.');
   setMode(t || 'triniti');
   ofCode = ''; ofLabel = ''; $('ofq').value = '';
   const P0 = of && D.products.find(P => P.code === of);
   if (P0) setOf(P0.code, P0.title, false); else ofList(null);
-  $('q').value = ''; $('res').textContent = ''; $('an').value = '';
+  $('q').value = ''; $('res').textContent = ''; $('an').value = ''; $('en').value = '';
   $('ov').classList.add('on');
-  setTimeout(() => (t === 'analog' ? $('an') : $('q')).focus(), 50);
+  setTimeout(() => (t === 'analog' ? $('an') : t === 'expected' ? $('en') : $('q')).focus(), 50);
 }
 $('addBtn').onclick = () => openDlg('triniti');
 $('dlgX').onclick = () => $('ov').classList.remove('on');
@@ -542,6 +595,12 @@ $('anGo').onclick = () => {
   pickRules({ type: 'analog', name: n }, 'Аналог до: ' + ofLabel + (ofNew ? ' (товар TRINITI теж буде додано)' : ''));
 };
 $('an').onkeydown = e => { if (e.key === 'Enter') $('anGo').click(); };
+$('enGo').onclick = () => {
+  const n = $('en').value.trim();
+  if (n.length < 3) return $('dlgMsg').textContent = 'Вкажіть бренд і модель товару.';
+  pickRules({ type: 'expected', name: n }, 'Очікуваний товар (ще немає у фіді TRINITI)');
+};
+$('en').onkeydown = e => { if (e.key === 'Enter') $('enGo').click(); };
 function pickRules(req, label) {
   $('dlgMsg').textContent = 'Готую правила пошуку…';
   api('mkrules', req).then(r => {
@@ -603,7 +662,7 @@ function histo(P, list, onPick) {
   const vis = list.filter(s => s.st !== UNV);
   const ps = vis.map(s => s.p).sort((a, b) => a - b);
   const med = stats(P).med;
-  let lo = Math.min(ps[0], P.rrp), hi = Math.max(ps[ps.length - 1], P.rrp);
+  let lo = Math.min(ps[0], P.rrp || ps[0]), hi = Math.max(ps[ps.length - 1], P.rrp || 0);
   const raw = (hi - lo) / 18 || hi * 0.01;
   const mag = Math.pow(10, Math.floor(Math.log10(raw)));
   const step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(x => x >= raw);
@@ -638,9 +697,9 @@ function histo(P, list, onPick) {
     const tx = add('text', { x: x, y: y, 'text-anchor': anchor }, label);
     tx.style.fill = color; tx.style.fontWeight = '600';
   };
-  const same = med && Math.abs(X(med) - X(P.rrp)) < 60;
+  const same = P.rrp && med && Math.abs(X(med) - X(P.rrp)) < 60;
   if (med && !same) vline(med, '#7d8597', 'медіана ' + fmt(med), '4 3', 30);
-  vline(P.rrp, '#2f5bd3', same ? (Math.abs(med - P.rrp) < 1 ? 'РРЦ = медіана ' + fmt(P.rrp) : 'РРЦ ' + fmt(P.rrp) + ' · медіана ' + fmt(med)) : 'РРЦ ' + fmt(P.rrp), '', 14);
+  if (P.rrp) vline(P.rrp, '#2f5bd3', same ? (Math.abs(med - P.rrp) < 1 ? 'РРЦ = медіана ' + fmt(P.rrp) : 'РРЦ ' + fmt(P.rrp) + ' · медіана ' + fmt(med)) : 'РРЦ ' + fmt(P.rrp), '', 14);
   add('text', { x: L, y: Hh - 8, 'text-anchor': 'start' }, fmt(lo));
   add('text', { x: W - R, y: Hh - 8, 'text-anchor': 'end' }, fmt(hi));
   const wrap = el('div'); wrap.appendChild(svg); return wrap;
