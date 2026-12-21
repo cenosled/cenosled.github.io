@@ -258,7 +258,7 @@ function product(P) {
   if (prices.length >= 3 && P.rrp) {
     box.appendChild(el('h3', '', 'Розподіл цін продавців'));
     box.appendChild(histo(P, inStock.filter(s => s.d !== SUPPLIER_DOM), r => setRange(r)));
-    box.appendChild(el('div', 'sub', 'Кожен стовпчик — скільки продавців у цьому ціновому діапазоні; червоні — нижче РРЦ. Натисніть на стовпчик, щоб показати цих продавців у таблиці.'));
+    box.appendChild(el('div', 'sub', 'Кожен стовпчик — скільки продавців у цьому ціновому діапазоні; червоне — продавці нижче РРЦ (ті самі, що в картці вгорі), світло-сірі — трохи дешевше РРЦ, але в межах допуску 1 % або без наявності. Натисніть на стовпчик, щоб показати цих продавців у таблиці.'));
   }
 
   if (P.hist.length >= 2) {
@@ -594,15 +594,19 @@ $('saveBtn').onclick = () => {
 // Смуга: кожна точка — продавець, синя лінія — РРЦ
 // Розподіл цін (з 10.12.2026): стовпчики по цінових діапазонах, червоні — нижче РРЦ, лінія РРЦ і медіани
 function histo(P, list, onPick) {
-  const ps = list.filter(s => s.st !== UNV).map(s => s.p).sort((a, b) => a - b);
+  const vis = list.filter(s => s.st !== UNV);
+  const ps = vis.map(s => s.p).sort((a, b) => a - b);
   const med = stats(P).med;
   let lo = Math.min(ps[0], P.rrp), hi = Math.max(ps[ps.length - 1], P.rrp);
   const raw = (hi - lo) / 18 || hi * 0.01;
   const mag = Math.pow(10, Math.floor(Math.log10(raw)));
   const step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(x => x >= raw);
-  lo = Math.floor(lo / step) * step; hi = Math.ceil((hi + 0.01) / step) * step;
-  const nb = Math.max(1, Math.round((hi - lo) / step)), cnt = new Array(nb).fill(0);
-  ps.forEach(p => { cnt[Math.min(nb - 1, Math.floor((p - lo) / step))]++; });
+  // з 21.12.2026: межа стовпчиків проходить точно по РРЦ — стовпчик не буває «наполовину нижче РРЦ»
+  if (P.rrp) { lo = P.rrp - Math.ceil((P.rrp - lo) / step) * step; hi = P.rrp + Math.ceil((hi + 0.01 - P.rrp) / step) * step; }
+  else { lo = Math.floor(lo / step) * step; hi = Math.ceil((hi + 0.01) / step) * step; }
+  const nb = Math.max(1, Math.round((hi - lo) / step)), cnt = new Array(nb).fill(0), red = new Array(nb).fill(0);
+  const bin = p => Math.max(0, Math.min(nb - 1, Math.floor((p - lo) / step + 1e-9)));
+  vis.forEach(s => { const i = bin(s.p); cnt[i]++; if (s.st === 'нижче РРЦ') red[i]++; });
   const mx = Math.max.apply(null, cnt);
   const W = 1000, Hh = 190, L = 10, R = 10, T = 42, B = 26, bw = (W - L - R) / nb;
   const X = p => L + (p - lo) / (hi - lo) * (W - L - R), Y = c => T + (1 - c / mx) * (Hh - T - B);
@@ -613,9 +617,12 @@ function histo(P, list, onPick) {
   cnt.forEach((c, i) => {
     if (!c) return;
     const a = lo + i * step, b = a + step;
+    // з 21.12.2026: червоне — лише продавці зі статусом «нижче РРЦ» (як у картці зверху); сірі — у межах допуску, без наявності тощо
     const r = add('rect', { class: 'b', x: L + i * bw + 1.5, y: Y(c), width: Math.max(1, bw - 3), height: Hh - B - Y(c), rx: 3,
-      fill: b <= P.rrp + 0.5 ? '#c8372d' : a < P.rrp ? '#e08a83' : '#9aa1b0' });
-    const tt = document.createElementNS(ns, 'title'); tt.textContent = fmt(a) + ' – ' + fmt(b) + ': ' + c + ' ' + (c === 1 ? 'продавець' : c < 5 ? 'продавці' : 'продавців'); r.appendChild(tt);
+      fill: red[i] === c ? '#c8372d' : b <= P.rrp + 0.5 ? '#c9ced8' : '#9aa1b0' });
+    if (red[i] && red[i] < c) { const rr = add('rect', { x: L + i * bw + 1.5, y: Y(red[i]), width: Math.max(1, bw - 3), height: Hh - B - Y(red[i]), rx: 3, fill: '#c8372d' }); rr.style.pointerEvents = 'none'; }
+    const tt = document.createElementNS(ns, 'title'); tt.textContent = fmt(a) + ' – ' + fmt(b) + ': ' + c + ' ' + (c === 1 ? 'продавець' : c < 5 ? 'продавці' : 'продавців') +
+      (red[i] ? ', з них нижче РРЦ ' + red[i] : b <= P.rrp + 0.5 ? ' (ціна трохи нижча за РРЦ, у межах допуску або без наявності)' : ''); r.appendChild(tt);
     r.addEventListener('click', () => onPick([a, b]));
     if (c / mx > 0.12 || bw > 26) add('text', { x: L + i * bw + bw / 2, y: Y(c) - 4, 'text-anchor': 'middle' }, String(c));
   });
