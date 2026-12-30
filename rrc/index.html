@@ -68,6 +68,15 @@ a{color:var(--accent)}.empty{color:var(--mute);padding:24px;text-align:center}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}.br{grid-template-columns:100px 1fr 110px}}
 .prd>button{grid-template-columns:1fr auto auto auto}
 @media(max-width:600px){.gap{display:none}}
+/* з 30.12.2026: «Стан магазинів» на телефоні — без «Прибрав» і смуги, щоб «Зараз нижче РРЦ» було видно; блок «Що нового» */
+@media(max-width:600px){.mini .c-gone,.mini .c-p{display:none}.mini th,.mini td{padding:6px 6px;white-space:normal}.mini .c-d{overflow-wrap:anywhere}}
+.nh{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:32px 0 12px}.nh h2{margin:0}.nh .views{margin:0}
+.news{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}@media(max-width:800px){.news{grid-template-columns:1fr}}
+.news .card{margin:0;min-width:0}.news .big{font-size:22px;font-weight:700;line-height:1.2}.news .big.r{color:var(--red)}.news .big.g{color:var(--green)}
+.news details{border-top:1px solid var(--line);font-size:13px}.news details:first-of-type{margin-top:10px}
+.news summary{cursor:pointer;padding:7px 0;display:flex;gap:8px;list-style:none}.news summary::-webkit-details-marker{display:none}
+.news summary .w{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}.news summary .k{color:var(--mute);white-space:nowrap}
+.news .it{padding:4px 0 6px 10px;border-left:2px solid var(--line);margin-bottom:6px}.news .it .pr{white-space:nowrap}
 </style></head><body><div class="wrap">
 <nav class="topnav" id="topnav"><a href="/rrc/" data-p="rrc" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5v5c0 4.7-3.8 8.3-9 9.5-5.2-1.2-9-4.8-9-9.5v-5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Порушення РРЦ</a><a href="/rynok/" data-p="rynok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Ціни ринку</a></nav>
 <script>(function(){var k=new URLSearchParams(location.search).get('k');if(!k)return;document.querySelectorAll('#topnav a').forEach(function(a){a.href=a.getAttribute('href')+'?k='+encodeURIComponent(k);});})();</script>
@@ -77,6 +86,7 @@ a{color:var(--accent)}.empty{color:var(--mute);padding:24px;text-align:center}
 <h1>Моніторинг дотримання РРЦ</h1>
 <div class="sub" id="sub"></div>
 <div class="kpis" id="kpis"></div>
+<div id="news"></div>
 <div id="dyn"></div>
 <div id="compl"></div>
 <div id="brandsBox"></div>
@@ -242,9 +252,65 @@ kpi(D.kpi.checkedShops, 'магазинів під моніторингом (' +
 if (D.kpi.fixed30) kpi(D.kpi.fixed30, 'позицій виправлено за 30 днів', 'green');
 if (D.kpi.repeat) kpi(D.kpi.repeat, 'магазинів знову знизили ціну після виправлення', 'red');
 
+// З 30.12.2026: «Що нового» — нові порушення, виправлені ціни і ті, хто після виправлення знову опустився нижче РРЦ
+(function news() {
+  if (!D.news) return;                               // стара відповідь із кешу — блок просто не показуємо
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const FROM = { day: new Date(d0).setDate(d0.getDate() - 1), week: new Date(d0).setDate(d0.getDate() - 7) };
+  const fresh = [], back = [];
+  D.shops.forEach(s => s.items.forEach(i => {
+    const t = dayT(i.since); if (!t || t < FROM.week) return;
+    (i.fx ? back : fresh).push({ t: t, d: s.d, v: i.v, n: i.n, rrp: i.rrp, p: i.p, diff: i.diff, u: i.u, fx: i.fx, first: s.first });
+  }));
+  const fixed = (D.news.fixed || []).map(x => Object.assign({ t: dayT(x.at) }, x));
+  const pickBy = m => [fresh, fixed, back].map(L => L.filter(x => x.t >= FROM[m]));
+  let mode = pickBy('day').some(L => L.length) ? 'day' : 'week';
+  const box = $('news'), h = el('div', 'nh'), v = el('div', 'views'), g = el('div', 'news');
+  h.appendChild(el('h2', '', 'Що нового')); h.appendChild(v); box.appendChild(h); box.appendChild(g);
+  [['day', 'з учора'], ['week', 'за тиждень']].forEach(([m, t]) => { const b = el('button', '', t); b.dataset.m = m; b.onclick = () => { mode = m; draw(); }; v.appendChild(b); });
+  const card = (title, hint, L, cls, priceOf, empty) => {
+    const c = el('div', 'card'); c.appendChild(el('div', 'sub', title)); g.appendChild(c);
+    const by = {}; L.forEach(x => (by[x.d] = by[x.d] || []).push(x));
+    const S = Object.keys(by).map(d => ({ d: d, L: by[d] })).sort((a, b) => b.L.length - a.L.length || a.d.localeCompare(b.d));
+    c.appendChild(el('div', 'big ' + (L.length ? cls : ''), L.length ? L.length + ' поз. · ' + S.length + ' маг.' : '0'));
+    c.appendChild(el('div', 'sub', L.length ? hint : empty)).style.fontSize = '12px';
+    const add = n => S.slice(n, n ? undefined : 6).forEach(s => {
+      const dt = el('details'), sm = el('summary'); sm.appendChild(el('span', 'w', dn(s.d)));
+      if (cls === 'r' && s.L[0].first && s.L[0].first >= FROM[mode]) { const nt = el('span', 'tag new', 'новий'); nt.title = 'Раніше порушень у цього магазину не бачили'; sm.appendChild(nt); }
+      sm.appendChild(el('span', 'k', s.L.length + ' поз. ▾')); dt.appendChild(sm);
+      dt.addEventListener('toggle', () => {                                    // позиції малюємо лише під час відкриття
+        if (!dt.open || dt.children.length > 1) return;
+        s.L.slice(0, 30).forEach(x => {
+          const it = el('div', 'it'); const a = el(x.u ? 'a' : 'span', '', x.n); if (x.u) { a.href = x.u; a.target = '_blank'; a.rel = 'noopener'; }
+          it.appendChild(a); it.appendChild(el('div', 'sub', priceOf(x))).style.fontSize = '12px'; dt.appendChild(it);
+        });
+        if (s.L.length > 30) dt.appendChild(el('div', 'sub', '… і ще ' + (s.L.length - 30)));
+      });
+      c.appendChild(dt);
+    });
+    add(0);
+    if (S.length > 6) { const b = el('button', 'btn more', 'Показати всіх (' + S.length + ')'); b.onclick = () => { b.remove(); add(6); }; c.appendChild(b); }
+  };
+  const draw = () => {
+    g.textContent = ''; v.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    const [a, f, r] = pickBy(mode);
+    const low = x => money(x.p) + ' при РРЦ ' + money(x.rrp) + ' (' + pct(x.diff) + ')';
+    card('Нові порушення', 'Вперше зафіксовано нижче РРЦ. Частина — магазини, які ми щойно знайшли.', a, 'r', x => low(x) + ' · з ' + x.at0(), 'Нових порушень немає');
+    card('Виправили ціну', 'Були нижче РРЦ, підняли ціну.', f, 'g', x => money(x.was) + ' → ' + money(x.p) + ' · ' + x.at.slice(0, 5), 'Виправлень немає');
+    card('Знову нижче РРЦ', 'Цю позицію магазин уже виправляв, а тепер вона знову нижче РРЦ.', r, 'r', x => low(x) + ' · виправляв ' + x.fx.slice(0, 5) + ', знову з ' + x.at0(), 'Повторних порушень немає');
+  };
+  fresh.concat(back).forEach(x => { x.at0 = () => { const d = new Date(x.t); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); }; });
+  draw();
+})();
+
 // З 16.11.2026: динаміка — щоденні знімки (лист «Динаміка») і виправлення по тижнях
 (function dyn() {
-  const T = D.trend || [], F = D.fixedWeeks || [];
+  const T = (D.trend || []).slice(), F = D.fixedWeeks || [];
+  // з 30.12.2026: знімок дня пишеться ввечері, тому вдень графік відставав від карток угорі (289 і 320). Остання точка — поточний стан
+  if (T.length && dayT(D.updated)) {
+    const live = { t: dayT(D.updated), d: String(D.updated).slice(0, 5), s: D.kpi.shops, i: D.kpi.items, m: D.kpi.checkedShops }, l = T[T.length - 1];
+    if (l.d === live.d || l.t > live.t) T[T.length - 1] = Object.assign({}, l, { s: live.s, i: live.i, m: live.m }); else T.push(live);
+  }
   if (!T.length && !F.length) return;
   const box = $('dyn');
   box.appendChild(el('h2', '', 'Динаміка'));
@@ -332,7 +398,7 @@ if (D.complaints.length) {
     bar.appendChild(f); bar.appendChild(g); card.appendChild(bar);
     card.appendChild(el('div', 'sub', 'Виправили ціну: ' + c.fixed + ' поз.' +
       (c.gone ? ' · прибрали з продажу / немає в наявності: ' + c.gone : '') + ' · зараз нижче РРЦ: ' + c.now + ' поз.' +
-      ' · магазинів без порушень зараз: ' + c.shopsClean + ' з ' + c.shopsAll));
+      ' · сайтів без порушень зараз: ' + c.shopsClean + ' з ' + c.shopsAll + ' (рахуємо сайти, де порушення були хоча б раз; маркетплейс — один сайт)'));
     // з 10.12.2026: компактна таблиця замість плашок — сортування, перші 15, «показати всіх»
     const note = el('div', 'sub');
     const rows = c.stores.map(s => Object.assign({ all: s.fixed + s.gone + s.now }, s));
@@ -342,19 +408,19 @@ if (D.complaints.length) {
       tw.textContent = '';
       const t = el('table', 'mini'), hr = el('tr');
       const cols = [['d', 'Магазин'], ['fixed', 'Виправив'], ['gone', 'Прибрав'], ['now', 'Зараз нижче РРЦ'], ['p', '']];
-      cols.forEach(([k, txt]) => { const th = el('th', (k === sortK ? 'on' : '') + (/fixed|gone|now/.test(k) ? ' n' : ''), txt + (k === sortK ? ' ▾' : '')); if (k !== 'p') th.onclick = () => { sortK = k; draw(); }; hr.appendChild(th); });
+      cols.forEach(([k, txt]) => { const th = el('th', 'c-' + k + ' ' + (k === sortK ? 'on' : '') + (/fixed|gone|now/.test(k) ? ' n' : ''), txt + (k === sortK ? ' ▾' : '')); if (k !== 'p') th.onclick = () => { sortK = k; draw(); }; hr.appendChild(th); });
       t.appendChild(hr);
       const sorted = rows.slice().sort((a, b) => sortK === 'd' ? String(a.d).localeCompare(String(b.d)) : (b[sortK] - a[sortK]) || (b.now - a.now));
       (showAll ? sorted : sorted.slice(0, 15)).forEach(s => {
         const tr = el('tr', 'r');
-        const td = el('td'); td.appendChild(el('span', '', dn(s.d)));
+        const td = el('td', 'c-d'); td.appendChild(el('span', '', dn(s.d)));
         const rp = D.rep && D.rep[String(s.d).toLowerCase()];
         if (rp) { const r = el('span', 'tag rep2', '🔁 повторно'); r.title = 'Після виправлення знову знизив ціну (' + rp.n + ' поз., останній раз ' + rp.last + ')'; td.appendChild(r); }
         tr.appendChild(td);
         const n1 = el('td', 'num', s.fixed || '—'); if (s.fixed) n1.style.color = 'var(--green)'; tr.appendChild(n1);
-        tr.appendChild(el('td', 'num', s.gone || '—'));
+        tr.appendChild(el('td', 'num c-gone', s.gone || '—'));
         const n3 = el('td', 'num', s.now || '0'); n3.style.fontWeight = '600'; n3.style.color = s.now ? 'var(--red)' : 'var(--green)'; tr.appendChild(n3);
-        const pb = el('td'), mb = el('div', 'mb');
+        const pb = el('td', 'c-p'), mb = el('div', 'mb');
         const f = el('i', 'f'); f.style.width = (s.all ? s.fixed / s.all * 100 : 0) + '%';
         const g = el('i', 'g'); g.style.width = (s.all ? s.gone / s.all * 100 : 0) + '%';
         mb.appendChild(f); mb.appendChild(g); pb.appendChild(mb); tr.appendChild(pb);

@@ -96,6 +96,18 @@ tr.gm td:nth-child(2){padding-left:28px}
 .chl{margin-top:8px;font-size:13px}.chl summary{cursor:pointer;color:var(--accent)}
 .chl .ln{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);align-items:baseline;flex-wrap:wrap}
 .chl .ln .w{margin-left:auto;white-space:nowrap}.chl .ln s{color:var(--mute)}
+/* з 30.12.2026: зведена таблиця товарів і вибір товару на телефоні */
+.ovt th.s{cursor:pointer;user-select:none}.ovt th.s:hover,.ovt th.on{color:var(--ink)}.ovt th.num,.ovt td.num{text-align:right}
+.ovt tr.r{cursor:pointer}.ovt tr.r:hover td{background:#fafbfc}.ovt tr.off td{color:var(--mute)}
+.ovt td.nm{white-space:normal;min-width:180px}.ovt td.nm b{display:block;font-weight:600}.ovt td small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.ovt .bad{color:var(--red);font-weight:600}.ovt .good{color:var(--green)}
+.ovh{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 10px}
+.ovh input,.pick input{font:inherit;font-size:16px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;flex:1;min-width:0;max-width:340px}
+.pick{display:none;position:relative;margin-top:16px}.pick .pr{display:flex;gap:8px}.pick input{max-width:none}
+.pick .pl2{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;max-height:55vh;overflow:auto;z-index:10;box-shadow:0 8px 24px rgba(16,24,40,.14)}
+.pick.open .pl2{display:block}.pl2 button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 12px;cursor:pointer;color:var(--ink)}
+.pl2 button small{display:block;color:var(--mute);font-size:12px}.pl2 button.on{background:#eef2fc}
+@media(max-width:600px){.tabs{display:none!important}.pick.show{display:block}.ovt .hm{display:none}.ovt th,.ovt td{padding:8px 8px}.ovt td.nm{min-width:0}.ovt th{white-space:normal}.ovh input{max-width:none;flex-basis:100%}}
 @media(max-width:600px){table.sel th:nth-child(6),table.sel td.fd{display:none}tr.det td{padding-left:12px}}
 </style></head><body><div class="wrap">
 <nav class="topnav" id="topnav"><a href="/rrc/" data-p="rrc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5v5c0 4.7-3.8 8.3-9 9.5-5.2-1.2-9-4.8-9-9.5v-5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Порушення РРЦ</a><a href="/rynok/" data-p="rynok" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Ціни ринку</a></nav>
@@ -103,6 +115,8 @@ tr.gm td:nth-child(2){padding-left:28px}
 <div class="head"><div><h1>Ціни ринку</h1>
 <div class="sub" id="sub">Завантаження даних…</div></div>
 <button class="btn primary" id="addBtn" style="display:none">+ Додати товар</button></div>
+<div id="over"></div>
+<div class="pick" id="pick"></div>
 <div class="tabs" id="tabs"></div>
 <div id="list"></div>
 <div class="foot">Ціни збираються автоматично щодня (Пн–Пт) з українських інтернет-магазинів і маркетплейсів, де знайдено товар.
@@ -184,12 +198,16 @@ function load(pickCode) {
     ALL.forEach(product);
     const want = pickCode || new URLSearchParams(location.search).get('p');
     const boxes = [...document.querySelectorAll('.prod')];
-    const pick = code => {
+    const many = ALL.length > 1;
+    const pick = code => {                                                     // з 30.12.2026: порожній код — зведена таблиця всіх товарів
+      if (many) { $('over').style.display = code ? 'none' : ''; $('tabs').style.display = code ? '' : 'none'; $('pick').classList.toggle('show', !!code); picker(ALL, code, pick); }
       boxes.forEach(b => b.style.display = b.dataset.code === code ? '' : 'none');
       [...document.querySelectorAll('.tab')].forEach(t => t.classList.toggle('on', t.dataset.code === code));
-      try { const u = new URL(location.href); u.searchParams.set('p', code); history.replaceState(null, '', u); } catch (e) {}
+      try { const u = new URL(location.href); if (code) u.searchParams.set('p', code); else u.searchParams.delete('p'); history.replaceState(null, '', u); } catch (e) {}
     };
-    if (ALL.length > 1) ALL.forEach(P => {
+    $('over').textContent = '';
+    if (many) { overview(ALL, pick); const a = el('button', 'tab', '← Усі товари'); a.onclick = () => pick(''); $('tabs').appendChild(a); }
+    if (many) ALL.forEach(P => {
       const t = el('button', 'tab' + (P.on ? '' : ' off')); t.dataset.code = P.code;
       t.appendChild(document.createTextNode(P.title.replace(/\s*\(.*\)\s*$/, '')));
       const mk = P.sellers.filter(s => s.d !== SUPPLIER_DOM && s.st !== 'немає в наявності' && s.st !== UNV);
@@ -199,7 +217,7 @@ function load(pickCode) {
       t.onclick = () => pick(P.code);
       $('tabs').appendChild(t);
     });
-    if (ALL.length) pick(ALL.some(P => P.code === want) ? want : ALL[0].code);
+    if (ALL.length) pick(ALL.some(P => P.code === want) ? want : many ? '' : ALL[0].code);
   }).catch(() => $('sub').textContent = 'Не вдалося завантажити дані. Спробуйте оновити сторінку.');
 }
 (window.ACCESS ? ACCESS.check('Ціни ринку') : Promise.resolve(true)).then(ok => { if (ok) load(); });   // з 17.12.2026: після терміну — сторінка закрита (власнику — відкрита)
@@ -212,6 +230,95 @@ function stats(P) {
   const prices = inStock.map(s => s.p).sort((a, b) => a - b);
   const med = prices.length ? (prices.length % 2 ? prices[(prices.length - 1) / 2] : (prices[prices.length / 2 - 1] + prices[prices.length / 2]) / 2) : 0;
   return { market, inStock, prices, med };
+}
+// З 30.12.2026: зведена таблиця — усі товари поруч, сортування по колонках, клік відкриває товар
+const short = P => P.title.replace(/\s*\(.*\)\s*$/, '');
+const d1 = n => String(Math.round(n * 10) / 10).replace('.', ',').replace('-', '−');
+function overview(ALL, pick) {
+  const rows = ALL.map(P => {
+    const { inStock, prices, med } = stats(P), below = P.rrp ? inStock.filter(s => s.st === 'нижче РРЦ').length : null;
+    const x = { P: P, name: short(P), rrp: P.rrp || null, min: prices[0] || null, med: med || null, n: prices.length, below: below, live: P.on && prices.length > 0 };
+    // порівняння «за тиждень» — за щоденними підсумками; якщо історія коротша за 6 днів, не показуємо
+    const H = P.hist || [], c = H[H.length - 1], a = c && H.filter(h => h.t <= c.t - 6 * 864e5).pop();
+    if (a && c.med && a.med) { x.dMed = (c.med - a.med) / a.med * 100; x.dBelow = P.rrp ? c.below - a.below : null; x.ago = a; x.cur = c; }
+    return x;
+  });
+  const cols = [['name', 'Товар'], ['rrp', 'РРЦ', 'hm'], ['min', 'Найнижча ціна'], ['med', 'Медіана ринку', 'hm'], ['below', 'Нижче РРЦ'], ['dBelow', 'Нижче РРЦ за тиждень', 'hm'], ['dMed', 'Медіана за тиждень', 'hm']];
+  let k = 'below', dir = -1, q = '';
+  const hd = el('div', 'ovh'), inp = el('input'), xb = el('button', 'btn', 'Завантажити в Excel'), tw = el('div', 'tw');
+  inp.type = 'search'; inp.placeholder = 'Пошук: назва або код'; inp.setAttribute('aria-label', 'Пошук товару');
+  inp.oninput = () => { q = inp.value.trim().toLowerCase(); draw(); };
+  hd.appendChild(inp); hd.appendChild(xb);
+  const view = () => rows.filter(x => !q || (x.P.title + ' ' + x.P.code).toLowerCase().indexOf(q) >= 0).sort((a, b) => {
+    if (a.live !== b.live) return a.live ? -1 : 1;                             // на паузі й ще без цін — завжди внизу
+    if (k === 'name') return dir * a.name.localeCompare(b.name, 'uk');
+    const u = a[k], v = b[k];
+    if (u == null || v == null) return u == null ? (v == null ? 0 : 1) : -1;
+    return dir * (u - v) || (b.below || 0) - (a.below || 0);
+  });
+  const draw = () => {
+    tw.textContent = '';
+    const t = el('table', 'ovt'), hr = el('tr');
+    cols.forEach(([c, txt, cl]) => {
+      const th = el('th', 's' + (c === 'name' ? '' : ' num') + (cl ? ' ' + cl : '') + (c === k ? ' on' : ''), txt + (c === k ? (dir < 0 ? ' ▾' : ' ▴') : ''));
+      th.onclick = () => { if (c === k) dir = -dir; else { k = c; dir = c === 'name' ? 1 : -1; } draw(); };
+      hr.appendChild(th);
+    });
+    t.appendChild(hr);
+    const V = view();
+    V.forEach(x => {
+      const P = x.P, tr = el('tr', 'r' + (x.live ? '' : ' off'));
+      const cell = (cl, main, sub, mcl) => { const td = el('td', cl); td.appendChild(el('span', mcl || '', main)); if (sub) td.appendChild(el('small', '', sub)); tr.appendChild(td); return td; };
+      const nm = el('td', 'nm'); nm.appendChild(el('b', '', x.name));
+      nm.appendChild(el('small', '', (P.type === 'expected' ? 'очікується, ще немає у фіді' : P.code) + (!P.on ? ' · на паузі' : !x.n ? (P.checked ? ' · продавців не знайдено' : ' · перевірка триває') : '') +
+        ((P.analogs || []).length ? ' · аналогів ' + P.analogs.length : '')));
+      tr.appendChild(nm);
+      const rel = p => x.rrp && p ? (Math.abs(p - x.rrp) / x.rrp < 0.0005 ? 'як РРЦ' : (p > x.rrp ? '+' : '') + d1((p - x.rrp) / x.rrp * 100) + ' % до РРЦ') : '';
+      cell('num hm', x.rrp ? fmt(x.rrp) : '—');
+      cell('num', x.min ? fmt(x.min) : '—', rel(x.min));
+      cell('num hm', x.med ? fmt(x.med) : '—', rel(x.med));
+      if (x.below == null || !x.n) cell('num', '—', x.n ? 'продавців ' + x.n : '');
+      else cell('num', x.below + ' з ' + x.n, d1(x.below / x.n * 100) + ' %', x.below ? 'bad' : 'good');
+      const tip = x.ago ? x.ago.d + ' → ' + x.cur.d + ': нижче РРЦ ' + x.ago.below + ' з ' + x.ago.n + ' → ' + x.cur.below + ' з ' + x.cur.n + '; медіана ' + fmt(x.ago.med) + ' → ' + fmt(x.cur.med) +
+        (x.ago.rrp && x.cur.rrp && Math.abs(x.ago.rrp - x.cur.rrp) >= 1 ? '; РРЦ ' + fmt(x.ago.rrp) + ' → ' + fmt(x.cur.rrp) : '') : '';
+      const c1 = x.dBelow == null ? cell('num hm', '—') : cell('num hm', x.dBelow ? (x.dBelow > 0 ? '+' : '−') + Math.abs(x.dBelow) : 'без змін', x.ago.below + ' з ' + x.ago.n + ' → ' + x.cur.below + ' з ' + x.cur.n, x.dBelow > 0 ? 'bad' : x.dBelow < 0 ? 'good' : '');
+      const c2 = x.dMed == null ? cell('num hm', '—') : cell('num hm', Math.abs(x.dMed) < 0.05 ? 'без змін' : (x.dMed > 0 ? '+' : '') + d1(x.dMed) + ' %');
+      c1.title = c2.title = tip;
+      tr.onclick = () => { pick(P.code); window.scrollTo(0, 0); };
+      t.appendChild(tr);
+    });
+    tw.appendChild(t);
+    if (!V.length) tw.appendChild(el('div', 'empty', 'Нічого не знайдено'));
+  };
+  xb.onclick = () => xls([['Товар', 'Код', 'РРЦ', 'Найнижча ціна', 'Медіана ринку', 'Продавців', 'Нижче РРЦ', 'Нижче РРЦ за тиждень (зміна)', 'Медіана за тиждень, %']]
+    .concat(view().map(x => [x.P.title, x.P.code, x.rrp || '', x.min || '', x.med ? Math.round(x.med) : '', x.n, x.below == null ? '' : x.below, x.dBelow == null ? '' : x.dBelow, x.dMed == null ? '' : String(Math.round(x.dMed * 10) / 10).replace('.', ',')])), 'ciny-rynku-zvedennia');
+  draw();
+  const o = $('over'); o.appendChild(hd); o.appendChild(tw);
+  const nt = el('div', 'sub', 'Натисніть на товар, щоб відкрити продавців і графіки; на заголовок колонки — щоб відсортувати. Зміна за тиждень залежить і від того, що ми знаходимо нових продавців, і від зміни самої РРЦ.');
+  nt.style.marginTop = '8px'; o.appendChild(nt);
+}
+// На телефоні замість плиток — вибір товару з пошуком
+function picker(ALL, code, pick) {
+  const box = $('pick'); box.textContent = ''; box.classList.remove('open');
+  const cur = ALL.filter(P => P.code === code)[0]; if (!cur) return;
+  const r = el('div', 'pr'), back = el('button', 'btn', '← Усі'), inp = el('input'), l = el('div', 'pl2');
+  back.onclick = () => pick('');
+  inp.type = 'search'; inp.value = short(cur); inp.setAttribute('aria-label', 'Вибрати товар'); inp.autocomplete = 'off';
+  const fill = q => {
+    l.textContent = '';
+    ALL.filter(P => !q || (P.title + ' ' + P.code).toLowerCase().indexOf(q) >= 0).forEach(P => {
+      const { inStock } = stats(P), b = el('button', P.code === code ? 'on' : '', short(P));
+      b.appendChild(el('small', '', !P.on ? 'на паузі' : !inStock.length ? 'перевірка триває' : P.rrp ? 'нижче РРЦ: ' + inStock.filter(s => s.st === 'нижче РРЦ').length + ' з ' + inStock.length : 'продавців ' + inStock.length));
+      b.onmousedown = e => e.preventDefault();                                 // інакше поле втратить фокус і список закриється до кліку
+      b.onclick = () => pick(P.code);
+      l.appendChild(b);
+    });
+    if (!l.children.length) l.appendChild(el('div', 'empty', 'Нічого не знайдено'));
+  };
+  inp.onfocus = () => { inp.value = ''; inp.placeholder = 'Назва або код товару'; fill(''); box.classList.add('open'); };
+  inp.oninput = () => fill(inp.value.trim().toLowerCase());
+  inp.onblur = () => setTimeout(() => { box.classList.remove('open'); inp.value = short(cur); }, 150);
+  r.appendChild(back); r.appendChild(inp); box.appendChild(r); box.appendChild(l);
 }
 function manage(P, box) {
   const m = el('div', 'mng');
@@ -796,7 +903,9 @@ function histChart(P) {
     add('text', { x: L - 8, y: y + 4, 'text-anchor': 'end' }, Math.round(v / 100) * 100 >= 1000 ? Math.round(v).toLocaleString('uk-UA') : String(Math.round(v)));
   }
   const step = Math.max(1, Math.ceil(H.length / 8));
-  H.forEach((h, i) => { if (i % step === 0 || i === H.length - 1) add('text', { x: X(i), y: Hh - 8, 'text-anchor': 'middle' }, h.d); });
+  // з 30.12.2026: останню дату вирівнюємо по краю (раніше обрізалась), сусідню — пропускаємо, якщо налазить
+  const nl = H.length - 1;
+  H.forEach((h, i) => { if (i === nl || (i % step === 0 && X(nl) - X(i) > 70)) add('text', { x: X(i), y: Hh - 8, 'text-anchor': i && i === nl ? 'end' : 'middle' }, h.d); });
   const line = (key, color, dash) => {
     const pts = H.map((h, i) => h[key] ? X(i) + ',' + Y(h[key]) : null).filter(Boolean);
     if (pts.length > 1) add('polyline', { points: pts.join(' '), fill: 'none', stroke: color, 'stroke-width': 2.5, 'stroke-dasharray': dash || '' });
