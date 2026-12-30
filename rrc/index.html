@@ -181,7 +181,7 @@ function dedupe_(D) {
       else if (better(i, best[i.v]) < 0) best[i.v] = i;
     });
     const n = s.items.length - order.length;
-    if (n) { removed += n; cut[s.dom || s.d] = (cut[s.dom || s.d] || 0) + n; s.items = order.map(v => best[v]); s.n = s.items.length; }
+    if (n) { removed += n; const ck = s.sn ? s.d : s.dom || s.d; cut[ck] = (cut[ck] || 0) + n; s.items = order.map(v => best[v]); s.n = s.items.length; }
   });
   if (!removed) return;
   const all = []; D.shops.forEach(s => s.items.forEach(i => all.push(i)));
@@ -416,7 +416,7 @@ if (D.complaints.length) {
     bar.appendChild(f); bar.appendChild(g); card.appendChild(bar);
     card.appendChild(el('div', 'sub', 'Виправили ціну: ' + c.fixed + ' поз.' +
       (c.gone ? ' · прибрали з продажу / немає в наявності: ' + c.gone : '') + ' · зараз нижче РРЦ: ' + c.now + ' поз.' +
-      ' · сайтів без порушень зараз: ' + c.shopsClean + ' з ' + c.shopsAll + ' (рахуємо сайти, де порушення були хоча б раз; маркетплейс — один сайт)'));
+      ' · магазинів без порушень зараз: ' + c.shopsClean + ' з ' + c.shopsAll + ' (рахуємо тих, у кого порушення були хоча б раз; кожен продавець маркетплейсу — окремо)'));
     // з 10.12.2026: компактна таблиця замість плашок — сортування, перші 15, «показати всіх»
     const note = el('div', 'sub');
     const rows = c.stores.map(s => Object.assign({ all: s.fixed + s.gone + s.now }, s));
