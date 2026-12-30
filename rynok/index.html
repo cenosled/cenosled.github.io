@@ -72,6 +72,7 @@ a{color:var(--accent)}.empty{color:var(--mute);padding:20px;text-align:center}
 .pi .mk{font-weight:700}.pi.ok .mk{color:var(--green)}.pi.no{color:var(--mute)}.pi.no .mk{color:var(--red)}.pi .t2{flex:1;min-width:200px}.pi em{font-style:normal;font-size:12px;color:var(--red)}
 .msg{margin-top:12px;font-size:14px;color:var(--red)}
 .foot{color:var(--mute);font-size:12px;margin-top:32px}
+.how{font-size:14px;max-width:720px}.how summary{cursor:pointer;color:var(--accent);padding:6px 0}.how p{margin:8px 0}.how b{color:var(--ink)}
 .topnav{display:inline-flex;gap:4px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 0 18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .topnav a{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:9px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
 .topnav a:hover{background:var(--bg);color:var(--ink)}.topnav a.on{background:var(--ink);color:#fff}
@@ -119,10 +120,15 @@ tr.gm td:nth-child(2){padding-left:28px}
 <div class="pick" id="pick"></div>
 <div class="tabs" id="tabs"></div>
 <div id="list"></div>
-<div class="foot">Ціни збираються автоматично щодня (Пн–Пт) з українських інтернет-магазинів і маркетплейсів, де знайдено товар.
-Кожну сторінку система перевіряє: чи це саме цей товар (інші версії, комплекти й аксесуари відкидаються) і чи ціна вказана в гривнях. На маркетплейсах кожен продавець рахується окремо. Посилання веде на сторінку, з якої взято ціну; ціна актуальна на момент перевірки, тож магазин міг змінити її пізніше.
-Нових продавців шукаємо раз на тиждень і одразу після додавання товару; ціни вже знайдених оновлюємо щодня.
-Перевірка автоматична, тому зрідка можливі помилки (наприклад, схожа модель або ціна зі знижкою за певної умови). Якщо помітили неточність — напишіть нам, виправимо й урахуємо в наступних перевірках.</div>
+<details class="foot how"><summary>Як збираються ціни</summary>
+<p><b>Звідки.</b> Українські інтернет-магазини та маркетплейси. На маркетплейсі кожен продавець рахується окремо.</p>
+<p><b>Коли.</b> Ціни знайдених продавців оновлюємо щодня з понеділка по п'ятницю. Нових продавців шукаємо раз на тиждень і одразу після додавання товару.</p>
+<p><b>Що перевіряємо.</b> Чи це саме цей товар і чи ціна в гривнях. Інші версії, комплекти й аксесуари відкидаємо.</p>
+<p><b>Нижче РРЦ.</b> Рахуємо продавців, у яких ціна нижча за РРЦ щонайменше на 1 % і товар не позначено як відсутній.</p>
+<p><b>Сірі рядки.</b> Ціну видно лише в Google, сторінку магазину перевірити не вдалося. У підсумках її не враховуємо.</p>
+<p><b>Якщо ціна інша.</b> Магазин міг змінити її після перевірки. Посилання веде на сторінку, з якої взято ціну.</p>
+<p><b>Якщо це не той товар.</b> Натисніть «✕» у рядку продавця, і він зникне зі списку. Про інші помилки напишіть нам.</p>
+</details>
 </div>
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true">
 <button class="x" id="dlgX" aria-label="Закрити">×</button>
