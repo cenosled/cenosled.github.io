@@ -293,7 +293,7 @@ if (D.kpi.repeat) kpi(D.kpi.repeat, 'магазинів знову знизил�
     c.appendChild(el('div', 'sub', L.length ? hint : empty)).style.fontSize = '12px';
     const add = n => S.slice(n, n ? undefined : 6).forEach(s => {
       const dt = el('details'), sm = el('summary'); sm.appendChild(el('span', 'w', dn(s.d)));
-      if (cls === 'r' && s.L[0].first && s.L[0].first >= FROM[mode]) { const nt = el('span', 'tag new', 'новий'); nt.title = 'Раніше порушень у цього магазину не бачили'; sm.appendChild(nt); }
+      if (cls === 'r' && !s.L[0].fx && s.L[0].first && s.L[0].first >= FROM[mode]) { const nt = el('span', 'tag new', 'новий'); nt.title = 'Раніше порушень у цього магазину не бачили'; sm.appendChild(nt); }
       sm.appendChild(el('span', 'k', s.L.length + ' поз. ▾')); dt.appendChild(sm);
       dt.addEventListener('toggle', () => {                                    // позиції малюємо лише під час відкриття
         if (!dt.open || dt.children.length > 1) return;
