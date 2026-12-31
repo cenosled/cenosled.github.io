@@ -246,6 +246,8 @@ const WEEK = Date.now() - 7 * 864e5;
 D.shops.forEach(s => {
   s.gap = s.items.reduce((a, i) => a + Math.max(0, i.rrp - i.p), 0);
   const ts = s.items.map(i => dayT(i.since)).filter(Boolean);
+  // з 31.12.2026: позиція, яку магазин уже виправляв (fx / rpFix), — порушення було й раніше; інакше продавець, що знову знизив ціну, виглядав «новим»
+  s.items.forEach(i => { [i.fx, i.rpFix].forEach(x => { const t = dayT(x); if (t) ts.push(t); }); });
   if (dayT(s.since)) ts.push(dayT(s.since));   // з 13.12.2026: дата «під наглядом» теж рахується — інакше магазин, що знову знизив ціни, виглядав «новим»
   s.first = ts.length ? Math.min.apply(null, ts) : 0;
   if (!s.since && s.first) { const d = new Date(s.first); s.since = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }
