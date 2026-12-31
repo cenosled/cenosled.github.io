@@ -278,12 +278,13 @@ if (D.kpi.repeat) kpi(D.kpi.repeat, 'магазинів знову знизил�
   const FROM = { day: new Date(d0).setDate(d0.getDate() - 1), week: new Date(d0).setDate(d0.getDate() - 7) };
   const fresh = [], back = [];
   D.shops.forEach(s => s.items.forEach(i => {
-    const t = dayT(i.since); if (!t || t < FROM.week) return;
+    // з 31.12.2026: «знову нижче РРЦ» — усі, хто зараз повторно порушує, незалежно від дати (не зникають через тиждень)
+    const t = dayT(i.since); if (!t || (!i.fx && t < FROM.week)) return;
     (i.fx ? back : fresh).push({ t: t, d: s.d, v: i.v, n: i.n, rrp: i.rrp, p: i.p, diff: i.diff, u: i.u, fx: i.fx, first: s.first });
   }));
   const fixed = (D.news.fixed || []).map(x => Object.assign({ t: dayT(x.at) }, x));
-  const pickBy = m => [fresh, fixed, back].map(L => L.filter(x => x.t >= FROM[m]));
-  let mode = pickBy('day').some(L => L.length) ? 'day' : 'week';
+  const pickBy = m => [fresh.filter(x => x.t >= FROM[m]), fixed.filter(x => x.t >= FROM[m]), back.slice().sort((a, b) => b.t - a.t)];
+  let mode = pickBy('day').slice(0, 2).some(L => L.length) ? 'day' : 'week';
   const box = $('news'), h = el('div', 'nh'), v = el('div', 'views'), g = el('div', 'news');
   h.appendChild(el('h2', '', 'Що нового')); h.appendChild(v); box.appendChild(h); box.appendChild(g);
   [['day', 'з учора'], ['week', 'за тиждень']].forEach(([m, t]) => { const b = el('button', '', t); b.dataset.m = m; b.onclick = () => { mode = m; draw(); }; v.appendChild(b); });
@@ -316,7 +317,7 @@ if (D.kpi.repeat) kpi(D.kpi.repeat, 'магазинів знову знизил�
     const low = x => money(x.p) + ' при РРЦ ' + money(x.rrp) + ' (' + pct(x.diff) + ')';
     card('Нові порушення', 'Вперше зафіксовано нижче РРЦ. Частина — магазини, які ми щойно знайшли.', a, 'r', x => low(x) + ' · з ' + x.at0(), 'Нових порушень немає');
     card('Виправили ціну', 'Були нижче РРЦ, підняли ціну.', f, 'g', x => money(x.was) + ' → ' + money(x.p) + ' · ' + x.at.slice(0, 5), 'Виправлень немає');
-    card('Знову нижче РРЦ', 'Цю позицію магазин уже виправляв, а тепер вона знову нижче РРЦ.', r, 'r', x => low(x) + ' · виправляв ' + x.fx.slice(0, 5) + ', знову з ' + x.at0(), 'Повторних порушень немає');
+    card('Знову нижче РРЦ', 'Позицію вже виправляли, а тепер вона знову нижче РРЦ. Тут усі, хто зараз повторно порушує, — незалежно від дати.', r, 'r', x => low(x) + ' · виправляв ' + x.fx.slice(0, 5) + ', знову з ' + x.at0(), 'Повторних порушень немає');
   };
   fresh.concat(back).forEach(x => { x.at0 = () => { const d = new Date(x.t); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); }; });
   draw();
