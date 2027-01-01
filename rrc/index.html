@@ -58,6 +58,7 @@ a{color:var(--accent)}.empty{color:var(--mute);padding:24px;text-align:center}
 .mini th{cursor:pointer;user-select:none}.mini th.n{text-align:right}.mini th.on{color:var(--ink)}.mini tr.r{cursor:pointer}.mini tr.r:hover td{background:#fafbfc}
 .mb{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#e5675e;min-width:120px}.mb i{display:block;height:100%}.mb .f{background:var(--green)}.mb .g{background:#f2c94c}
 .more{margin-top:8px}
+.sub.stale{color:#a15c00;font-weight:600}
 .tag.new{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .tag.tc{background:#1d2330;border-color:#1d2330;color:#fff;font-weight:600}.tag.tb{border-color:#1d2330;color:#1d2330;font-weight:600}
 .gap{font-size:12px;color:var(--mute);text-align:right;min-width:90px}.gap b{color:var(--red);font-size:13px}
@@ -114,6 +115,7 @@ a{color:var(--accent)}.empty{color:var(--mute);padding:24px;text-align:center}
 <li><b>новий</b> — перше порушення за останні 7 днів.</li>
 <li><b>повторно</b> — магазин виправив ціну, а потім знову опустив її нижче РРЦ.</li>
 </ul>
+<p><b>Сайт не відповідає.</b> Сторінки магазину не відкриваються щонайменше два робочі дні, тому ціни можуть бути застарілими. Коли сайт запрацює, позначка зникне.</p>
 <p><b>Позначки біля товару</b></p>
 <ul>
 <li><b>за назвою</b> — коду на сторінці немає, товар визначено за моделлю в назві.</li>
@@ -241,6 +243,14 @@ const el = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.cl
 const money = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' грн';
 const pct = n => (n > 0 ? '+' : '') + String(n).replace('.', ',') + '%';
 // з 10.12.2026: похідні поля магазину — сума заниження, з якого дня порушує (за позиціями), чи новий за тиждень
+// Скільки повних робочих днів минуло між датою перевірки і сьогодні (сьогоднішній день не рахуємо)
+function missedDays(at) {
+  const t = dayT(at); if (!t) return 0;
+  const d = new Date(t), now = new Date(); now.setHours(0, 0, 0, 0);
+  let n = 0;
+  for (d.setDate(d.getDate() + 1); d < now && n < 99; d.setDate(d.getDate() + 1)) if (d.getDay() % 6) n++;
+  return n;
+}
 const dayT = d => { const m = String(d || '').match(/(\d{2})\.(\d{2})\.(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : 0; };
 const WEEK = Date.now() - 7 * 864e5;
 D.shops.forEach(s => {
@@ -252,6 +262,9 @@ D.shops.forEach(s => {
   s.first = ts.length ? Math.min.apply(null, ts) : 0;
   if (!s.since && s.first) { const d = new Date(s.first); s.since = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }
   s.hlOnly = s.items.every(i => i.hl);
+  // з 01.01.2027: порушників перевіряємо щодня Пн–Пт; якщо щонайменше половину позицій магазину не вдалося перевірити два робочі дні поспіль — сайт не відкривається
+  const site = s.items.filter(i => !i.hl), late = site.filter(i => missedDays(i.at) >= 2);
+  s.stale = !s.mp && late.length && late.length * 2 >= site.length ? late.reduce((a, i) => dayT(i.at) < dayT(a.at) ? i : a).at.slice(0, 5) : '';
   s.isNew = !!s.first && s.first >= WEEK;
   // з 17.12.2026: ознаки, що магазин бере товар у TRINITI — артикул TRINITI на сторінці або бренд імпорту TRINITI
   const own = s.items.filter(i => i.c !== undefined ? i.c : !i.nm && !i.hl);
@@ -646,6 +659,7 @@ function render() {
       name.appendChild(tb);
     }
     if (s.mgr) name.appendChild(el('span', 'mgr', s.mgr));
+    if (s.stale) { const sd = el('div', 'sub stale', 'сайт не відповідає, ціни від ' + s.stale); sd.title = 'Частину сторінок не вдалося перевірити щонайменше два робочі дні поспіль. Дата перевірки вказана біля кожної ціни.'; name.appendChild(sd); }
     if (s.rep) name.appendChild(el('div', 'sub', 'після виправлення знову знизив ціну: ' + s.rep.n + ' поз., останній раз ' + s.rep.last));
     if (s.since) name.appendChild(el('div', 'sub', 'порушує щонайменше з ' + s.since));
     else if (s.hlOnly) name.appendChild(el('div', 'sub', 'ціни з Hotline · перевірено ' + (items[0].at || '')));
